@@ -1,0 +1,37 @@
+<mujoco model="turtlebot3_burger">
+  <compiler angle="radian" />
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" />
+  <worldbody>
+    <body name="base_footprint" pos="0 0 0.0">
+      <freejoint name="root" />
+      <body name="base_link" pos="0 0 0.01">
+        <inertial pos="0 0 0" quat="0.994532 -0.0072214 -0.0815456 -0.0648458" mass="0.825735" diaginertia="0.00221987 0.00211778 0.00200059" />
+        <geom size="0.07 0.07 0.0715" pos="-0.032 0 0.07" type="box" rgba="0.4 0.4 0.4 1" group="1" contype="1" conaffinity="2" />
+        <body name="wheel_left_link" pos="0 0.08 0.023" euler="-1.5707963267948966 0 0">
+          <inertial pos="0 0 0" quat="-0.000890159 0.706886 0.000889646 0.707326" mass="0.0284989" diaginertia="2.07126e-05 1.11924e-05 1.11756e-05" />
+          <joint name="wheel_left_joint" type="hinge" pos="0 0 0" axis="0 0 1" damping="0.001" />
+          <geom size="0.033 0.009" type="cylinder" rgba="0.3 0.3 0.3 1" friction="2.0 0.005 0.0001" group="1" contype="1" conaffinity="2" />
+        </body>
+        <body name="wheel_right_link" pos="0 -0.08 0.023" euler="-1.5707963267948966 0 0">
+          <inertial pos="0 0 0" quat="-0.000890159 0.706886 0.000889646 0.707326" mass="0.0284989" diaginertia="2.07126e-05 1.11924e-05 1.11756e-05" />
+          <joint name="wheel_right_joint" type="hinge" pos="0 0 0" axis="0 0 1" damping="0.001" />
+          <geom size="0.033 0.009" type="cylinder" rgba="0.3 0.3 0.3 1" friction="2.0 0.005 0.0001" group="1" contype="1" conaffinity="2" />
+        </body>
+        <body name="caster_back_link" pos="-0.081 0 0" quat="0.707388 -0.706825 0 0">
+          <inertial pos="0 0 0" mass="0.005" diaginertia="0.001 0.001 0.001" />
+          <geom size="0.01" pos="0 0 0" type="sphere" friction="0.02 0.001 0.001" solref="0.02 1" contype="1" conaffinity="2" group="1" />
+        </body>
+        <body name="imu_link" pos="-0.032 0 0.068" />
+        <body name="base_scan" pos="-0.032 0 0.172">
+          <inertial pos="0 0 0" mass="0.114" diaginertia="0.001 0.001 0.001" />
+          <geom size="0.055 0.01575" pos="0.015 0 -0.0065" type="cylinder" rgba="0.3 0.3 0.3 1" group="1" contype="1" conaffinity="2" />
+          <site name="lidar" pos="0 0 0" size="0.005" rgba="1 0 0 1" group="3" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="left_motor" joint="wheel_left_joint" kv="0.75" ctrllimited="true" ctrlrange="-6.388 6.388" forcelimited="true" forcerange="-0.3 0.3" />
+    <velocity name="right_motor" joint="wheel_right_joint" kv="0.75" ctrllimited="true" ctrlrange="-6.388 6.388" forcelimited="true" forcerange="-0.3 0.3" />
+  </actuator>
+</mujoco>

@@ -1,0 +1,12 @@
+# Core versions are those found in the supplied project's installed environment.
+numpy==2.5.4
+mujoco==3.17.0
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+torch==2.15.0
+matplotlib==3.11.2
+# Laptop transport and MP4 recording (ROS Python packages stay on the robot).
+websocket-client==1.9.2
+imageio==2.38.2
+imageio-ffmpeg==0.6.0
+# Optional automated test suite: install pytest separately.

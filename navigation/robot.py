@@ -1,0 +1,347 @@
+"""Run laptop policy inference using the robot's ROS 1 rosbridge connection."""
+import argparse
+import json
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from agents import DEFAULT_RESULTS, DWA, final_policy_path, load_policy
+from environment import EnvConfig, body_delta, encode_observation
+from episodes import NOTICE
+from simulation import wheel_targets, WHEEL_RADIUS, WHEEL_SEPARATION
+
+# Change these constants to match the topics and frames on the physical robot.
+SCAN_TOPIC = "/scan"
+ODOM_TOPIC = "/odom"
+COMMAND_TOPIC = "/codex/cmd_vel"  # The robot watchdog forwards this to /cmd_vel.
+ODOM_FRAME = "odom"
+BASE_FRAME = "base_footprint"
+SCAN_FRAME = "base_scan"
+SCAN_YAW = 0.0  # Rotation from the LiDAR frame to the robot base, in radians.
+SENSOR_TIMEOUT = 0.6
+MAX_SENSOR_SKEW = 0.3
+REAL_MAX_LINEAR = 0.10  # Initial trial limits; these need hardware calibration.
+REAL_MAX_ANGULAR = 0.8
+
+
+def stamp_seconds(message):
+    """Convert a ROS message's header timestamp into seconds."""
+    stamp = message["header"]["stamp"]
+    value = float(stamp["secs"]) + float(stamp["nsecs"]) * 1e-9
+    if (not np.isfinite(value) or value <= 0):
+        raise ValueError("missing/invalid robot ROS timestamp")
+    return value
+
+
+def scan_ranges(message, config = EnvConfig(), scan_yaw = SCAN_YAW):
+    """Resample a ROS scan into the simulation's forward-first beam order.
+
+    Args:
+        message (dict): LaserScan message received through rosbridge.
+        config (EnvConfig): Number of beams and range expected by the policy.
+        scan_yaw (float): Mounting rotation from scan frame to base frame.
+
+    Returns:
+        array: 72 nearest-ray readings in meters.
+        float: Minimum range across the entire raw scan.
+
+    Positive infinity means no return. Null, NaN, negative, and under-range
+    readings mean unknown space and cause a stop instead of being treated as clear.
+    """
+    if (message["header"]["frame_id"].lstrip("/") != SCAN_FRAME):
+        raise ValueError("scan frame differs from configured extrinsic")
+
+    readings = []
+    for value in message["ranges"]:
+        if (value is None):
+            readings.append(np.nan)
+        else:
+            readings.append(float(value))
+    raw = np.array(readings)
+    increment = float(message["angle_increment"])
+    angle_min = float(message["angle_min"])
+    sensor_min = float(message["range_min"])
+    sensor_max = float(message["range_max"])
+    values = [increment, angle_min, sensor_min, sensor_max]
+    if (not np.isfinite(values).all() or not 0 <= sensor_min < sensor_max
+            or sensor_max < config.lidar_range or len(raw) < config.beams
+            or abs(increment) * len(raw) < 2 * np.pi - 0.15):
+        raise ValueError("full 360-degree scan with adequate range required")
+
+    # Match each policy beam to the nearest real beam, including mounting rotation.
+    source_angles = angle_min + np.arange(len(raw)) * increment + scan_yaw
+    target_angles = np.arange(config.beams) * 2 * np.pi / config.beams
+    angle_delta = source_angles[:, None] - target_angles
+    error = np.abs(np.arctan2(np.sin(angle_delta), np.cos(angle_delta)))
+    index = error.argmin(axis = 0)
+    allowed_error = max(abs(increment) * 0.75, np.pi / config.beams)
+    if ((error[index, np.arange(config.beams)] > allowed_error).any()):
+        raise ValueError("scan has angular coverage gaps")
+
+    # Check all raw readings, including objects between the policy's selected rays.
+    invalid = np.isnan(raw) | np.isneginf(raw) | (raw < sensor_min)
+    if (invalid.any()):
+        raise ValueError("scan includes unknown/invalid returns")
+    sanitized = np.clip(raw, 0.0, config.lidar_range)
+    return sanitized[index].astype(np.float32), float(sanitized.min())
+
+
+def odometry(message):
+    """Read the base pose and measured body velocity from a ROS Odometry message.
+
+    Returns:
+        array: World-frame x/y position and yaw in the configured odometry frame.
+        array: Robot-frame forward velocity and yaw rate.
+    """
+    if (message["header"]["frame_id"].lstrip("/") != ODOM_FRAME):
+        raise ValueError("goal must be expressed in the configured odometry frame")
+    if (message["child_frame_id"].lstrip("/") != BASE_FRAME):
+        raise ValueError("odometry twist must use the configured robot base frame")
+
+    pose = message["pose"]["pose"]
+    twist = message["twist"]["twist"]
+    quaternion_values = []
+    for key in ("x", "y", "z", "w"):
+        quaternion_values.append(pose["orientation"][key])
+    quaternion = np.array(quaternion_values, dtype = float)
+    position = [pose["position"]["x"], pose["position"]["y"]]
+    velocity = [twist["linear"]["x"], twist["angular"]["z"]]
+    if (not np.isfinite([*quaternion, *position, *velocity]).all()
+            or not 0.95 < np.linalg.norm(quaternion) < 1.05):
+        raise ValueError("invalid odometry pose/velocity")
+
+    x, y, z, w = quaternion / np.linalg.norm(quaternion)
+    yaw = np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+    return np.array([*position, yaw]), np.array(velocity, dtype = float)
+
+
+@dataclass
+class Telemetry:
+    """Latest message, local arrival time, and source ROS timestamp for a topic."""
+    message: dict
+    received: float
+    stamp: float
+
+
+class Rosbridge:
+    """Receive sensor messages in a background thread and send guarded commands."""
+    def __init__(self, url):
+        import websocket
+        self.websocket = websocket
+        self.ws = websocket.create_connection(url, timeout = 0.2)
+        self.lock = threading.Lock()
+        self.latest = {}
+        self.error = None
+        self.closed = threading.Event()
+
+        self.send({"op": "advertise", "topic": COMMAND_TOPIC, "type": "geometry_msgs/TwistStamped"})
+        for topic, kind in ((SCAN_TOPIC, "sensor_msgs/LaserScan"), (ODOM_TOPIC, "nav_msgs/Odometry")):
+            self.send({"op": "subscribe", "topic": topic, "type": kind,
+                       "queue_length": 1, "throttle_rate": 0})
+        self.reader = threading.Thread(target = self.receive, daemon = True)
+        self.reader.start()
+
+    def send(self, value):
+        """Send one rosbridge JSON message."""
+        self.ws.send(json.dumps(value, allow_nan = False))
+
+    def receive(self):
+        """Keep the newest valid sensor message for each subscribed topic."""
+        while (not self.closed.is_set()):
+            try:
+                value = json.loads(self.ws.recv())
+                if (value.get("op") == "status" and value.get("level") == "error"):
+                    raise RuntimeError(value.get("msg", "rosbridge error"))
+                topic = value.get("topic")
+                if (value.get("op") != "publish" or topic not in (SCAN_TOPIC, ODOM_TOPIC)):
+                    continue
+                stamp = stamp_seconds(value["msg"])
+                with self.lock:
+                    previous = self.latest.get(topic)
+                    if (previous is not None and stamp < previous.stamp):
+                        raise ValueError("robot time moved backwards; restart after odometry reset")
+                    # A repeated old source stamp must not renew the arrival deadline.
+                    if (previous is None or stamp > previous.stamp):
+                        self.latest[topic] = Telemetry(value["msg"], time.monotonic(), stamp)
+            except self.websocket.WebSocketTimeoutException:
+                continue
+            except Exception as error:
+                if (not self.closed.is_set()):
+                    with self.lock:
+                        self.error = str(error)
+                return
+
+    def snapshot(self):
+        """Return a thread-safe copy of the most recent sensor messages."""
+        with self.lock:
+            if (self.error):
+                raise RuntimeError(self.error)
+            return self.latest.copy()
+
+    def command(self, velocity, robot_time):
+        """Publish a TwistStamped command using the source robot timestamp."""
+        seconds = int(robot_time)
+        nanoseconds = int((robot_time - seconds) * 1e9)
+        self.send({
+            "op": "publish",
+            "topic": COMMAND_TOPIC,
+            "msg": {
+                "header": {"stamp": {"secs": seconds, "nsecs": nanoseconds}, "frame_id": BASE_FRAME},
+                "twist": {
+                    "linear": {"x": float(velocity[0]), "y": 0.0, "z": 0.0},
+                    "angular": {"x": 0.0, "y": 0.0, "z": float(velocity[1])},
+                },
+            },
+        })
+
+    def close(self):
+        """Close the connection and allow the receiver thread to finish."""
+        self.closed.set()
+        self.ws.close()
+        self.reader.join(timeout = 1.0)
+
+
+def fresh(telemetry, now):
+    """Check that both sensors are recent and their source times are close."""
+    for topic in (SCAN_TOPIC, ODOM_TOPIC):
+        if (topic not in telemetry):
+            return False
+        if (not now - telemetry[topic].received <= SENSOR_TIMEOUT):
+            return False
+    time_difference = abs(telemetry[SCAN_TOPIC].stamp - telemetry[ODOM_TOPIC].stamp)
+    return time_difference <= MAX_SENSOR_SKEW
+
+
+def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
+        execute = False, seconds = 120.0, log = "robot-run.jsonl"):
+    """Read real sensors, choose actions, and optionally send guarded commands.
+
+    Args:
+        url (str): Robot's rosbridge WebSocket URL.
+        goal (list): Goal x/y coordinates in the odometry frame.
+        agent (str): sac, td3, or the untrained dwa control.
+        policy (Path, optional): Override the chosen agent's final policy path.
+        results (Path): Root containing final_policy/sac and final_policy/td3.
+        execute (bool): Send commands when True; otherwise only log predictions.
+        seconds (float): Maximum duration of this run in wall-clock seconds.
+        log (str or Path): New JSON-lines log file.
+    """
+    if (not np.isfinite([*goal, seconds]).all() or len(goal) != 2 or seconds <= 0):
+        raise ValueError("finite odometry-frame x/y goal and positive duration required")
+    if (agent not in ("sac", "td3", "dwa")):
+        raise ValueError("agent must be sac, td3, or dwa")
+
+    # Resolve and validate the policy before opening a WebSocket or sending motion.
+    # Paths follow this checkout, so the laptop does not need Codex or the
+    # original training machine's absolute filesystem paths.
+    if (agent != "dwa"):
+        policy = Path(policy) if policy else final_policy_path(agent, results)
+        controller, spec = load_policy(policy)
+        if (spec["algorithm"] != agent):
+            raise ValueError("agent argument differs from policy metadata")
+    else:
+        if (policy is not None):
+            raise ValueError("DWA does not load a learned policy")
+        controller = DWA()
+        spec = {"environment": {}}
+    config = EnvConfig(**spec["environment"])
+    path = Path(log)
+    path.parent.mkdir(parents = True, exist_ok = True)
+
+    # Refuse an existing log before connecting so a filename mistake cannot move the robot.
+    with path.open("x") as output:
+        output.write(json.dumps({"_comment": NOTICE, "agent": agent, "goal_odom": list(goal), "execute": execute,
+                                 "policy": str(policy), "url": url}) + "\n")
+        bridge = Rosbridge(url)
+        end = time.monotonic() + seconds
+        try:
+            while (time.monotonic() < end):
+                tick = time.monotonic()
+                telemetry = bridge.snapshot()
+                action = np.zeros(2)
+                status = "waiting_for_fresh_sensors"
+                done = False
+                if (fresh(telemetry, tick)):
+                    scan, raw_min = scan_ranges(telemetry[SCAN_TOPIC].message, config)
+                    pose, velocity = odometry(telemetry[ODOM_TOPIC].message)
+                    delta = body_delta(pose, goal)
+                    if (np.linalg.norm(delta) <= config.goal_radius):
+                        done = True
+                        status = "goal_reached"
+                    elif (raw_min < 0.125 + 0.032 + 0.04):
+                        done = True
+                        status = "clearance_stop"
+                    else:
+                        observation = encode_observation(scan, delta, velocity, config)
+                        proposed, _ = controller.predict(observation, deterministic = True)
+                        proposed = np.asarray(proposed, dtype = float)
+                        if (proposed.shape != (2,) or not np.isfinite(proposed).all()):
+                            raise ValueError("policy returned invalid command")
+                        limited = np.clip(proposed, [-REAL_MAX_LINEAR, -REAL_MAX_ANGULAR],
+                                          [REAL_MAX_LINEAR, REAL_MAX_ANGULAR])
+                        wheels = wheel_targets(limited)
+                        forward_velocity = WHEEL_RADIUS * sum(wheels) / 2
+                        yaw_rate = WHEEL_RADIUS * (wheels[1] - wheels[0]) / WHEEL_SEPARATION
+                        action = np.array([forward_velocity, yaw_rate])
+                        status = "policy"
+
+                # Check the deadline again because inference itself may have been slow.
+                now = time.monotonic()
+                if (now - tick > config.control_dt or not fresh(telemetry, now)):
+                    action = np.zeros(2)
+                    status = "deadline_or_staleness_stop"
+                odom = telemetry.get(ODOM_TOPIC)
+                if (odom):
+                    robot_time = odom.stamp
+                else:
+                    robot_time = 0.0
+                if (execute):
+                    bridge.command(action, robot_time)
+
+                sensor_stamps = {}
+                for topic, reading in telemetry.items():
+                    sensor_stamps[topic] = reading.stamp
+                output.write(json.dumps({"monotonic": now, "status": status,
+                                         "action": action.tolist(), "sensor_stamps": sensor_stamps}) + "\n")
+                output.flush()
+                print(status, action, flush = True)
+                if (done):
+                    break
+                elapsed = time.monotonic() - tick
+                time.sleep(max(0.0, config.control_dt - elapsed))
+        finally:
+            # The watchdog accepts a zero command even without a valid sensor stamp.
+            if (execute):
+                for _ in range(3):
+                    try:
+                        bridge.command([0.0, 0.0], 0.0)
+                    except Exception:
+                        break
+                    time.sleep(0.05)
+            bridge.close()
+
+
+def main():
+    """Read robot connection settings and start a dry run or commanded run."""
+    parser = argparse.ArgumentParser(description = __doc__)
+    parser.add_argument("agent", choices = ["sac", "td3", "dwa"])
+    parser.add_argument("--url", required = True, help = "ws://ROBOT_IP:9090")
+    parser.add_argument("--goal", nargs = 2, type = float, required = True,
+                        metavar = ("X", "Y"), help = "odom-frame meters")
+    parser.add_argument("--results", type = Path, default = DEFAULT_RESULTS,
+                        help = "results root; defaults to results/ beside this code")
+    parser.add_argument("--policy", type = Path, help = "optional override of the selected final policy")
+    parser.add_argument("--execute", action = "store_true", help = "send commands to robot-side watchdog")
+    parser.add_argument("--seconds", type = float, default = 120.0)
+    parser.add_argument("--log", type = Path, default = Path("robot-run.jsonl"))
+    args = parser.parse_args()
+    run(args.url, args.goal, agent = args.agent, policy = args.policy, results = args.results,
+        execute = args.execute,
+        seconds = args.seconds, log = args.log)
+
+
+if __name__ == '__main__':
+    main()

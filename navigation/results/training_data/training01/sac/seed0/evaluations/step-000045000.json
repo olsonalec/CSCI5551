@@ -1,0 +1,117 @@
+{
+  "_comment": "THIS FILE WAS MADE BY A CODEX AGENT AND MAY CONTAIN CODE WRITTEN BY AI",
+  "metrics": {
+    "success_rate": 0.6,
+    "collision_rate": 0.1,
+    "timeout_rate": 0.3,
+    "mean_return": 13.739179817279489,
+    "mean_path_length": 7.6417010012478475,
+    "mean_time": 71.79999999996167,
+    "mean_minimum_lidar_range": 0.2596113719046116,
+    "mean_success_weighted_directness": 0.4407068287312783,
+    "mean_success_time": 43.59999999999246,
+    "mean_success_path_length": 5.660256659222345
+  },
+  "episodes": [
+    {
+      "episode": 0,
+      "episode_sha256": "ac088b32717a75808576b627d6c34030e1c723de9026208d2d96311e08920ac4",
+      "outcome": "timeout",
+      "return": -18.186337044015342,
+      "path_length": 11.95949384786242,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.09655549377202988,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 1,
+      "episode_sha256": "3c8634c5e484d6ab9a5567f5f32339cd90bef76f26d3e754434eea8bf5e8fefa",
+      "outcome": "success",
+      "return": 19.95877612215528,
+      "path_length": 2.8395896169866917,
+      "time": 19.600000000000016,
+      "minimum_lidar_range": 0.4439353942871094,
+      "success_weighted_directness": 0.8345514381447809
+    },
+    {
+      "episode": 2,
+      "episode_sha256": "d3b8163d897e156d7d9af5add4b45d116e570b8c2e42c26a9674126ebae28f19",
+      "outcome": "collision",
+      "return": -1.558810777705915,
+      "path_length": 9.874674358093545,
+      "time": 96.39999999995673,
+      "minimum_lidar_range": 0.10200215876102448,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 3,
+      "episode_sha256": "0c87bf2ec159b2a37124cfccf74d6316fa3824b7f0e83b9e2a65810673c8c93e",
+      "outcome": "success",
+      "return": 33.237632859357106,
+      "path_length": 5.486771594857747,
+      "time": 31.399999999993476,
+      "minimum_lidar_range": 0.7542272806167603,
+      "success_weighted_directness": 0.9373001520882246
+    },
+    {
+      "episode": 4,
+      "episode_sha256": "4893d5fe020d2f20ca43d5e3fd0f758e9154186d9b3e5648465f80792c940d47",
+      "outcome": "success",
+      "return": 31.31911462410268,
+      "path_length": 5.164306517409848,
+      "time": 34.19999999999583,
+      "minimum_lidar_range": 0.21939542889595032,
+      "success_weighted_directness": 0.9438219517398853
+    },
+    {
+      "episode": 5,
+      "episode_sha256": "1e2229b974f1f0df115ed4072125851349efab9c6cc1cc81205ce30f4277dfb0",
+      "outcome": "success",
+      "return": 18.732888703352295,
+      "path_length": 9.670308688652382,
+      "time": 95.5999999999586,
+      "minimum_lidar_range": 0.11824951320886612,
+      "success_weighted_directness": 0.33783367602406916
+    },
+    {
+      "episode": 6,
+      "episode_sha256": "5d7eb54cc36f140c6467a008020a6450d8edb43aab81e2e8473200a2ae63443f",
+      "outcome": "success",
+      "return": 27.645033527764532,
+      "path_length": 5.268895824026926,
+      "time": 36.199999999998276,
+      "minimum_lidar_range": 0.21890006959438324,
+      "success_weighted_directness": 0.7767532845956359
+    },
+    {
+      "episode": 7,
+      "episode_sha256": "9d3392b8a5e629eaf85af66f811e443cefa0e2338f690e919726b5164dc0454b",
+      "outcome": "timeout",
+      "return": 3.1465317601427336,
+      "path_length": 9.80382422576752,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.20420420169830322,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 8,
+      "episode_sha256": "421db57a7d5fd956669b322b3268053dc8b714e069791672ab374355131fee2c",
+      "outcome": "timeout",
+      "return": 0.3568690447529582,
+      "path_length": 10.817477625420906,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.11261031776666641,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 9,
+      "episode_sha256": "337dd5ee22c6944b62c8d08afa4455f7fd5afeca2320ab8eb09ad2a2f8aa6c4c",
+      "outcome": "success",
+      "return": 22.740099352888564,
+      "path_length": 5.531667713400474,
+      "time": 44.60000000000854,
+      "minimum_lidar_range": 0.3260338604450226,
+      "success_weighted_directness": 0.5768077847201877
+    }
+  ]
+}
