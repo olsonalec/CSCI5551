@@ -1,0 +1,95 @@
+<!-- THIS FILE WAS MADE BY A CODEX AGENT AND MAY CONTAIN CODE WRITTEN BY AI -->
+# Testing on the Physical Robot
+
+Training of the SAC and TD3 agents was conducted in a simulated 6x6 meter room with walls.
+The size of the room and the walls should not be strict requirements for testing the physical robot,
+but it is worth examining if that effects the results at all. 
+The agents both use the same input data: LiDAR sancs, odometry, and a goal position. 
+
+## Setting up the space
+
+Start with a clear area that is level and assign a goal. 
+For the first couple of runs leave the testing area free of obstacles and use short distances
+with no angles for the goal. 
+On later tests obstacles and more randomly selected angles can be used. 
+
+Once a few tests have confirmed the robot is able to naviagte to a simple goal increase the difficulty
+of the episode. 
+Increse the distance to the goal, introduce an angle for the direction of the goal, or add an obstacle 
+for the robot to naviagte around.
+It is important that if any obstacles are introduced there is ample space on all sides of the obstacle
+for the robot to naviagate around it. 
+
+For the obstacles use stable, opaque objects that are at least as tall as the plane of the LiDAR scan.
+You can verify that the obstacle appears in the scan. 
+
+If needed use tape to mark the starting position and the goal positions on the floor, these will not 
+interace with the agents decisions or knowledge of the envrinoment. 
+
+The robot does not measure distance from the outside of its body, but rather from the robots configured
+base reference point. 
+
+## What we should measure
+
+Measure in meters from the robot's base reference point. For our trial layout,
+positive x is forward and positive y is left.
+
+| Measurement | Why we need it |
+|---|---|
+| Starting position and heading | Reset each agent to the same initial condition |
+| Goal's forward and sideways distance from the start | Work out the goal coordinates |
+| Obstacle positions, widths, and heights | Repeat the layout for SAC, TD3, and DWA |
+| Narrowest clear passage between obstacle edges | Check that there is enough room to pass |
+| LiDAR height and mounting direction | Check what the sensor can actually detect |
+| Actual finishing distance from the goal | Compare physical arrival with reported arrival |
+| Time taken for the robot to reach the goal | Compare efficency of path chosen between agents |
+
+Obstacle measurements are for our records. The agent detects obstacles through
+`/scan`; we don't enter their coordinates into the policy.
+
+## Giving the robot a goal
+
+`--goal X Y` is an **absolute odometry-frame position**, not a displacement from
+wherever the robot happens to be.
+
+Check the starting odometry from a terminal with the robot's ROS environment:
+
+```bash
+rostopic echo -n 1 /odom
+```
+
+If the starting pose is approximately `x=0, y=0, yaw=0`, a goal 2 meters straight
+ahead can be tested from the laptop with:
+
+```bash
+python robot.py sac --url ws://ROBOT_IP:9090 --goal 2.0 0.0 --log results/robot_runs/sac-layout01-dry.jsonl
+```
+
+This is a dry run. Check the sensors, frames, watchdog, and proposed commands
+before adding `--execute` for movement. Use a new log filename for each run.
+Replace `sac` with `td3` or `dwa` for the other controllers.
+
+Starting `robot.py` does not reset odometry. If the starting pose is
+`(x0, y0, theta0)` and the goal is `f` meters forward and `l` meters left of that
+starting heading, convert it first:
+
+```text
+x_goal = x0 + f*cos(theta0) - l*sin(theta0)
+y_goal = y0 + f*sin(theta0) + l*cos(theta0)
+```
+
+`theta0` is the starting yaw in radians. Re-establish this coordinate relationship
+if we pick up or manually reposition the robot.
+
+## Things to keep consistent
+
+- Keep the same start, heading, goal, and obstacle layout when comparing agents.
+- Check odometry against measured movement. It can drift; the default 0.20 meter
+  goal tolerance uses the **estimated** position.
+- Use real measurements in meters. Don't resize coordinates or change the saved
+  policy's normalization to match the physical testing area's dimensions.
+- Inspect scan readings during the dry run. The current runner stops on null,
+  NaN, and under-range readings, so check how the sensor reports open space.
+
+ROS coordinate references: [REP 103](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst)
+and [REP 105](https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst).
