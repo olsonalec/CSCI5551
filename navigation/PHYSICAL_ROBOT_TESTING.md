@@ -1,4 +1,3 @@
-<!-- THIS FILE WAS MADE BY A CODEX AGENT AND MAY CONTAIN CODE WRITTEN BY AI -->
 # Testing on the Physical Robot
 
 Training of the SAC and TD3 agents was conducted in a simulated 6x6 meter room with walls.
