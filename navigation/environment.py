@@ -219,7 +219,8 @@ class NavigationEnv(gym.Env):
         if (success):
             terminal_reward = 10.0
         elif (collision):
-            terminal_reward = -10.0
+            # terminal_reward = -10.0 # Collision penalty is equal to success reward on negative side
+            terminal_reward = -15.0 # Increased collision penalty to -15.0 to encourage safer navigation
         else:
             terminal_reward = 0.0
 

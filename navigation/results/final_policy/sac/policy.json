@@ -580,7 +580,7 @@
     "agents.py": "d0150ca5bb76e1f2ca9d1e3e728aceb17750dc46829f5f92e085bfcfd0921ce2",
     "assets/robot.xml": "78ea2acd3d55c369534d29798fad08324ec3b7d71fc1f32f3a33bcd9077b1592",
     "compare.py": "4cf2bd05faa51c5c036940f4d1a627d3fcffb078a1470e13df6e08050be43fb9",
-    "environment.py": "af5784f258128ec6b4fb5b549ee1894415c9ffb2517029f36767486a08878805",
+    "environment.py": "d84cf98d2360bb9e41628fafaf0c64bb95313c5261ce44986afb11ea5e58e6d4",
     "episodes.py": "25594bf9ba9549499a6809c05290176fb8a0fc9171c36b0b395942e39d9a1267",
     "requirements.txt": "02bfa7e987499cb4658e08efc5cd4076eae18079f7b3682591c0432a835f2c1e",
     "robot.py": "a652b3149d8350196b6efc4a807785dbbaea4b349cdc7399f2ae2efd05c67c5f",
@@ -599,10 +599,10 @@
   },
   "target_steps": 350000,
   "interval": 5000,
-  "training_run": "training01",
-  "training_data": "training_data/training01/sac/seed0",
+  "training_run": "training02",
+  "training_data": "training_data/training02/sac/seed0",
   "steps": 350000,
   "selection": "final training step",
   "contract": "lidar72-goal3-bodyvelocity2-SI-v1",
-  "policy_sha256": "9b05bf3b358d30637c444abf8965a31c0857c3db397d1655625da015383bed9f"
+  "policy_sha256": "c01dfa4e0244ae4a6b40f4726d3fdf6dbb7965a9bcab6d515ec0581d3a859048"
 }

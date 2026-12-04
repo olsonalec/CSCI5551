@@ -1,0 +1,117 @@
+{
+  "_comment": "THIS FILE WAS MADE BY A CODEX AGENT AND MAY CONTAIN CODE WRITTEN BY AI",
+  "metrics": {
+    "success_rate": 0.0,
+    "collision_rate": 0.5,
+    "timeout_rate": 0.5,
+    "mean_return": -5.8553007731778814,
+    "mean_path_length": 6.225033496328577,
+    "mean_time": 71.35999999995153,
+    "mean_minimum_lidar_range": 0.18532827422022818,
+    "mean_success_weighted_directness": 0.0,
+    "mean_success_time": null,
+    "mean_success_path_length": null
+  },
+  "episodes": [
+    {
+      "episode": 0,
+      "episode_sha256": "ac088b32717a75808576b627d6c34030e1c723de9026208d2d96311e08920ac4",
+      "outcome": "timeout",
+      "return": -4.267000746590576,
+      "path_length": 11.177290608554253,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.22717556357383728,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 1,
+      "episode_sha256": "3c8634c5e484d6ab9a5567f5f32339cd90bef76f26d3e754434eea8bf5e8fefa",
+      "outcome": "collision",
+      "return": -10.809287641195152,
+      "path_length": 1.0914621298781733,
+      "time": 10.000000000000009,
+      "minimum_lidar_range": 0.08365732431411743,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 2,
+      "episode_sha256": "d3b8163d897e156d7d9af5add4b45d116e570b8c2e42c26a9674126ebae28f19",
+      "outcome": "timeout",
+      "return": -3.6021659882004387,
+      "path_length": 8.64237782039988,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.20308145880699158,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 3,
+      "episode_sha256": "0c87bf2ec159b2a37124cfccf74d6316fa3824b7f0e83b9e2a65810673c8c93e",
+      "outcome": "timeout",
+      "return": 17.650756536781504,
+      "path_length": 11.439766805643986,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.7180327773094177,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 4,
+      "episode_sha256": "4893d5fe020d2f20ca43d5e3fd0f758e9154186d9b3e5648465f80792c940d47",
+      "outcome": "collision",
+      "return": -11.479171023892198,
+      "path_length": 0.9309206352916731,
+      "time": 8.399999999999475,
+      "minimum_lidar_range": 0.1089545488357544,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 5,
+      "episode_sha256": "1e2229b974f1f0df115ed4072125851349efab9c6cc1cc81205ce30f4277dfb0",
+      "outcome": "collision",
+      "return": -13.954123131193779,
+      "path_length": 0.26942833729941496,
+      "time": 2.1999999999999793,
+      "minimum_lidar_range": 0.09956611692905426,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 6,
+      "episode_sha256": "5d7eb54cc36f140c6467a008020a6450d8edb43aab81e2e8473200a2ae63443f",
+      "outcome": "timeout",
+      "return": 6.71881830091303,
+      "path_length": 11.609517842221402,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.14171618223190308,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 7,
+      "episode_sha256": "9d3392b8a5e629eaf85af66f811e443cefa0e2338f690e919726b5164dc0454b",
+      "outcome": "timeout",
+      "return": -4.260846784778851,
+      "path_length": 9.255482098429207,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.11661636829376221,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 8,
+      "episode_sha256": "421db57a7d5fd956669b322b3268053dc8b714e069791672ab374355131fee2c",
+      "outcome": "collision",
+      "return": -13.331128066838488,
+      "path_length": 1.8230030078177857,
+      "time": 17.800000000001013,
+      "minimum_lidar_range": 0.07875742763280869,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 9,
+      "episode_sha256": "337dd5ee22c6944b62c8d08afa4455f7fd5afeca2320ab8eb09ad2a2f8aa6c4c",
+      "outcome": "collision",
+      "return": -21.218859186783867,
+      "path_length": 6.011085677749999,
+      "time": 75.20000000000614,
+      "minimum_lidar_range": 0.07572497427463531,
+      "success_weighted_directness": 0.0
+    }
+  ]
+}
