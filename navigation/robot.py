@@ -23,7 +23,7 @@ SCAN_FRAME = "base_scan"
 SCAN_YAW = 0.0  # Rotation from the LiDAR frame to the robot base, in radians.
 SENSOR_TIMEOUT = 0.6
 MAX_SENSOR_SKEW = 0.3
-REAL_MAX_LINEAR = 0.10  # Initial trial limits; these need hardware calibration.
+REAL_MAX_LINEAR = 0.05 # 0.10  # Initial trial limits; these need hardware calibration.
 REAL_MAX_ANGULAR = 0.8
 
 
@@ -47,6 +47,8 @@ def scan_ranges(message, config = EnvConfig(), scan_yaw = SCAN_YAW):
     Returns:
         array: 72 nearest-ray readings in meters.
         float: Minimum range across the entire raw scan.
+        float or None: Bearing of the closest return within policy range,
+            in degrees from robot forward, positive to the left.
 
     Positive infinity means no return. Null, NaN, negative, and under-range
     readings mean unknown space and cause a stop instead of being treated as clear.
@@ -86,7 +88,13 @@ def scan_ranges(message, config = EnvConfig(), scan_yaw = SCAN_YAW):
     if (invalid.any()):
         raise ValueError("scan includes unknown/invalid returns")
     sanitized = np.clip(raw, 0.0, config.lidar_range)
-    return sanitized[index].astype(np.float32), float(sanitized.min())
+    closest = sanitized.argmin()
+    minimum = float(sanitized[closest])
+    bearing = None
+    if (minimum < config.lidar_range):
+        angle = source_angles[closest]
+        bearing = float(np.degrees(np.arctan2(np.sin(angle), np.cos(angle))))
+    return sanitized[index].astype(np.float32), minimum, bearing
 
 
 def odometry(message):
@@ -254,7 +262,8 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
     # Refuse an existing log before connecting so a filename mistake cannot move the robot.
     with path.open("x") as output:
         output.write(json.dumps({"_comment": NOTICE, "agent": agent, "goal_odom": list(goal), "execute": execute,
-                                 "policy": str(policy), "url": url}) + "\n")
+                                 "policy": str(policy), "policy_sha256": spec.get("policy_sha256"),
+                                 "scan_yaw_rad": SCAN_YAW, "url": url}) + "\n")
         bridge = Rosbridge(url)
         end = time.monotonic() + seconds
         try:
@@ -264,10 +273,18 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                 action = np.zeros(2)
                 status = "waiting_for_fresh_sensors"
                 done = False
+                diagnostics = {}
                 if (fresh(telemetry, tick)):
-                    scan, raw_min = scan_ranges(telemetry[SCAN_TOPIC].message, config)
+                    scan, raw_min, raw_bearing = scan_ranges(telemetry[SCAN_TOPIC].message, config)
                     pose, velocity = odometry(telemetry[ODOM_TOPIC].message)
                     delta = body_delta(pose, goal)
+                    diagnostics.update(
+                        raw_scan_min_m = raw_min,
+                        raw_scan_min_bearing_deg = raw_bearing,
+                        policy_scan_m = scan.tolist(),
+                        goal_delta_body_m = delta.tolist(),
+                        measured_velocity = velocity.tolist(),
+                    )
                     if (np.linalg.norm(delta) <= config.goal_radius):
                         done = True
                         status = "goal_reached"
@@ -280,6 +297,7 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                         proposed = np.asarray(proposed, dtype = float)
                         if (proposed.shape != (2,) or not np.isfinite(proposed).all()):
                             raise ValueError("policy returned invalid command")
+                        diagnostics["proposed_action"] = proposed.tolist()
                         limited = np.clip(proposed, [-REAL_MAX_LINEAR, -REAL_MAX_ANGULAR],
                                           [REAL_MAX_LINEAR, REAL_MAX_ANGULAR])
                         wheels = wheel_targets(limited)
@@ -305,7 +323,8 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                 for topic, reading in telemetry.items():
                     sensor_stamps[topic] = reading.stamp
                 output.write(json.dumps({"monotonic": now, "status": status,
-                                         "action": action.tolist(), "sensor_stamps": sensor_stamps}) + "\n")
+                                         "action": action.tolist(), "sensor_stamps": sensor_stamps,
+                                         **diagnostics}) + "\n")
                 output.flush()
                 print(status, action, flush = True)
                 if (done):
