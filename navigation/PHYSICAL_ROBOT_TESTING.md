@@ -80,6 +80,26 @@ y_goal = y0 + f*sin(theta0) + l*cos(theta0)
 `theta0` is the starting yaw in radians. Re-establish this coordinate relationship
 if we pick up or manually reposition the robot.
 
+## Checking obstacle detection while stationary
+
+Keep `--execute` off. With the robot in the same pose and the same goal, log a
+clear view, then run again with a tall, opaque box about 0.5 m ahead of the
+LiDAR. Use a new log filename for each run. Move the box slightly left and
+right for two more runs if the forward check passes.
+
+- `raw_scan_min_m` and `raw_scan_min_bearing_deg` describe the closest return
+  across the full scan, capped at the policy range. A box that supplies the
+  closest return should read near 0° directly ahead, positive on the left, and
+  negative on the right. Use RViz to confirm the box if another object is closer.
+- `policy_scan_m` contains the 72 sampled ranges before normalization. Beam 0
+  points forward, beam 18 left, and beam 54 right. If the box shows up in the
+  raw scan but disappears from these readings, it may fall between the selected
+  rays. If it appears on the wrong side, verify the `base_footprint` to
+  `base_scan` transform and the configured scan yaw.
+- `proposed_action` is the controller's forward velocity and yaw rate in m/s
+  and rad/s. Compare it with `action`, the velocity after the runner's limits
+  and stop checks. On a dry run, neither value is sent to the robot.
+
 ## Things to keep consistent
 
 - Keep the same start, heading, goal, and obstacle layout when comparing agents.
