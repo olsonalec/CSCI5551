@@ -24,6 +24,7 @@ SENSOR_TIMEOUT = 0.6
 MAX_SENSOR_SKEW = 0.3
 REAL_MAX_LINEAR = 0.05 # 0.10  # Initial trial limits; these need hardware calibration.
 REAL_MAX_ANGULAR = 0.8
+MAX_NO_RETURN_FRACTION = 0.5  # More empty readings than this suggests a blocked or failed LiDAR.
 
 
 def stamp_seconds(message):
@@ -49,8 +50,9 @@ def scan_ranges(message, config = EnvConfig(), scan_yaw = SCAN_YAW):
         float or None: Bearing of the closest return within policy range,
             in degrees from robot forward, positive to the left.
 
-    Positive infinity means no return. Null, NaN, negative, and under-range
-    readings mean unknown space and cause a stop instead of being treated as clear.
+    Positive infinity and exactly 0.0 (the TurtleBot3 LDS driver's value) mean no
+    return. Null, NaN, negative, and other under-range readings mean unknown space
+    and cause a stop instead of being treated as clear.
     """
     if (message["header"]["frame_id"].lstrip("/") != SCAN_FRAME):
         raise ValueError("scan frame differs from configured extrinsic")
@@ -83,6 +85,11 @@ def scan_ranges(message, config = EnvConfig(), scan_yaw = SCAN_YAW):
         raise ValueError("scan has angular coverage gaps")
 
     # Check all raw readings, including objects between the policy's selected rays.
+    # The TurtleBot3 LDS driver reports 0.0 when a beam has no return; treat that as open space.
+    no_return = raw == 0.0
+    if (no_return.mean() > MAX_NO_RETURN_FRACTION):
+        raise ValueError("too many empty scan readings; check that the LiDAR is unobstructed")
+    raw[no_return] = np.inf
     invalid = np.isnan(raw) | np.isneginf(raw) | (raw < sensor_min)
     if (invalid.any()):
         raise ValueError("scan includes unknown/invalid returns")
@@ -123,6 +130,23 @@ def odometry(message):
     x, y, z, w = quaternion / np.linalg.norm(quaternion)
     yaw = np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
     return np.array([*position, yaw]), np.array(velocity, dtype = float)
+
+
+def relative_goal(pose, offset):
+    """Convert meters forward/left of a starting pose into an odometry-frame goal.
+
+    Args:
+        pose (array): Starting odometry x/y position and yaw.
+        offset (list): Meters forward and meters left of the starting heading.
+
+    Returns:
+        array: Goal x/y coordinates in the odometry frame.
+    """
+    forward, left = offset
+    cosine = np.cos(pose[2])
+    sine = np.sin(pose[2])
+    return np.array([pose[0] + forward * cosine - left * sine,
+                     pose[1] + forward * sine + left * cosine])
 
 
 @dataclass
@@ -223,21 +247,23 @@ def fresh(telemetry, now):
 
 
 def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
-        execute = False, seconds = 120.0, log = "robot-run.jsonl"):
+        execute = False, seconds = 120.0, log = "robot-run.jsonl", relative = False):
     """Read real sensors, choose actions, and optionally send guarded commands.
 
     Args:
         url (str): Robot's rosbridge WebSocket URL.
-        goal (list): Goal x/y coordinates in the odometry frame.
+        goal (list): Goal x/y coordinates in the odometry frame, or meters
+            forward/left of the starting pose when relative is True.
         agent (str): sac, td3, or the untrained dwa control.
         policy (Path, optional): Override the chosen agent's final policy path.
         results (Path): Root containing final_policy/sac and final_policy/td3.
         execute (bool): Send commands when True; otherwise only log predictions.
         seconds (float): Maximum duration of this run in wall-clock seconds.
         log (str or Path): New JSON-lines log file.
+        relative (bool): Resolve the goal from the first fresh odometry pose.
     """
     if (not np.isfinite([*goal, seconds]).all() or len(goal) != 2 or seconds <= 0):
-        raise ValueError("finite odometry-frame x/y goal and positive duration required")
+        raise ValueError("finite x/y goal and positive duration required")
     if (agent not in ("sac", "td3", "dwa")):
         raise ValueError("agent must be sac, td3, or dwa")
 
@@ -255,16 +281,22 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
         controller = DWA()
         spec = {"environment": {}}
     config = EnvConfig(**spec["environment"])
+    if (relative and np.hypot(*goal) <= config.goal_radius):
+        raise ValueError("relative goal is inside the goal radius; the robot would not move")
     path = Path(log)
     path.parent.mkdir(parents = True, exist_ok = True)
 
     # Refuse an existing log before connecting so a filename mistake cannot move the robot.
     with path.open("x") as output:
-        output.write(json.dumps({"agent": agent, "goal_odom": list(goal), "execute": execute,
+        # A relative goal is resolved, and its odometry coordinates logged, once odometry arrives.
+        goal_odom = None if relative else np.array(goal, dtype = float)
+        output.write(json.dumps({"agent": agent, "goal_input": list(goal), "relative": relative,
+                                 "goal_odom": None if relative else list(goal), "execute": execute,
                                  "policy": str(policy), "policy_sha256": spec.get("policy_sha256"),
                                  "scan_yaw_rad": SCAN_YAW, "url": url}) + "\n")
         bridge = Rosbridge(url)
         end = time.monotonic() + seconds
+        first_check = True
         try:
             while (time.monotonic() < end):
                 tick = time.monotonic()
@@ -277,7 +309,12 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                 if (fresh(telemetry, tick)):
                     scan, raw_min, raw_bearing = scan_ranges(telemetry[SCAN_TOPIC].message, config)
                     pose, velocity = odometry(telemetry[ODOM_TOPIC].message)
-                    delta = body_delta(pose, goal)
+                    if (goal_odom is None):
+                        goal_odom = relative_goal(pose, goal)
+                        output.write(json.dumps({"start_pose": pose.tolist(),
+                                                 "goal_odom": goal_odom.tolist()}) + "\n")
+                        print("start pose", pose.round(3), "-> goal_odom", goal_odom.round(3), flush = True)
+                    delta = body_delta(pose, goal_odom)
                     diagnostics.update(
                         raw_scan_min_m = raw_min,
                         raw_scan_min_bearing_deg = raw_bearing,
@@ -285,6 +322,15 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                         goal_delta_body_m = delta.tolist(),
                         measured_velocity = velocity.tolist(),
                     )
+                    # A goal that is already reached before any motion usually means stale
+                    # odometry or a goal from an earlier run, so stop instead of reporting success.
+                    if (first_check):
+                        first_check = False
+                        if (np.linalg.norm(delta) <= config.goal_radius):
+                            raise ValueError(
+                                f"robot is already within {config.goal_radius} m of the goal at the start "
+                                f"(odometry pose {pose.round(3).tolist()}); reset odometry, use --relative, "
+                                "or recompute the goal")
                     if (np.linalg.norm(delta) <= config.goal_radius):
                         done = True
                         status = "goal_reached"
@@ -308,7 +354,8 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
 
                 # Check the deadline again because inference itself may have been slow.
                 now = time.monotonic()
-                if (now - tick > config.control_dt or not fresh(telemetry, now)):
+                # Only label a stop when this tick would otherwise have moved the robot.
+                if (status == "policy" and (now - tick > config.control_dt or not fresh(telemetry, now))):
                     action = np.zeros(2)
                     wheels = np.zeros(2)
                     status = "deadline_or_staleness_stop"
@@ -352,7 +399,10 @@ def main():
     parser.add_argument("agent", choices = ["sac", "td3", "dwa"])
     parser.add_argument("--url", required = True, help = "ws://ROBOT_IP:9090")
     parser.add_argument("--goal", nargs = 2, type = float, required = True,
-                        metavar = ("X", "Y"), help = "odom-frame meters")
+                        metavar = ("X", "Y"),
+                        help = "odom-frame meters, or meters forward/left of the start with --relative")
+    parser.add_argument("--relative", action = "store_true",
+                        help = "treat --goal as meters forward and left of the robot's starting pose")
     parser.add_argument("--results", type = Path, default = DEFAULT_RESULTS,
                         help = "results root; defaults to results/ beside this code")
     parser.add_argument("--policy", type = Path, help = "optional override of the selected final policy")
@@ -362,7 +412,7 @@ def main():
     args = parser.parse_args()
     run(args.url, args.goal, agent = args.agent, policy = args.policy, results = args.results,
         execute = args.execute,
-        seconds = args.seconds, log = args.log)
+        seconds = args.seconds, log = args.log, relative = args.relative)
 
 
 if __name__ == '__main__':
