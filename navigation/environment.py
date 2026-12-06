@@ -205,12 +205,12 @@ class NavigationEnv(gym.Env):
         #    its cost per simulated second depends on config.control_dt.
         time_reward = -0.01
 
-        # 3. PROXIMITY: penalize the closest CURRENT scan reading below 0.30 m.
-        #    The cost is zero at/above 0.30 m and increases linearly in magnitude
-        #    toward -0.05 as the reading approaches zero. Change -0.05 to adjust
-        #    its weight and both 0.30 values to change the caution distance.
+        # 3. PROXIMITY: penalize the closest CURRENT scan reading below 0.40 m.
+        #    The cost is zero at/above 0.40 m and increases linearly in magnitude
+        #    toward -0.10 as the reading approaches zero. Change -0.10 to adjust
+        #    its weight and both 0.40 values to change the caution distance.
         #    Range is measured from the LiDAR origin, not the robot's body edge.
-        proximity_reward = -0.05 * max(0.0, (0.30 - float(self.scan.min())) / 0.30)
+        proximity_reward = -0.10 * max(0.0, (0.40 - float(self.scan.min())) / 0.40)
 
         # 4. TERMINAL: give +10 for reaching the goal without collision, -10 for
         #    collision/failure (including escaping the room or tipping), or zero

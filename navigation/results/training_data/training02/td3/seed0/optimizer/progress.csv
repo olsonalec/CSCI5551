@@ -1,4 +1,3 @@
-# THIS FILE WAS MADE BY A CODEX AGENT AND MAY CONTAIN CODE WRITTEN BY AI
 time/fps,rollout/ep_len_mean,time/episodes,time/total_timesteps,time/time_elapsed,rollout/success_rate,rollout/ep_rew_mean,train/n_updates,train/critic_loss,train/learning_rate,train/actor_loss,training/gradient_updates,training/wall_seconds
 255,600.0,1,600,2,0.0,-6.777722,,,,,,
 275,600.0,2,1200,4,0.0,-7.998730500000001,,,,,,

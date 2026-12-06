@@ -24,7 +24,7 @@ from agents import (ALGORITHMS, DEFAULT_RESULTS, AgentConfig, export_policy,
                     final_policy_path, make_agent)
 from compare import evaluate, summarize, write_csv
 from environment import EnvConfig, NavigationEnv
-from episodes import Episode, NOTICE, ROBOT_RADIUS, fingerprint, make_suite, read_suite, write_json
+from episodes import Episode, ROBOT_RADIUS, fingerprint, make_suite, read_suite, write_json
 
 
 def source_hashes():
@@ -107,14 +107,11 @@ class TrainingData(gym.Wrapper):
             "wall_seconds",
         ]
         self.stream = (self.run / "episodes.csv").open("x", newline = "")
-        self.stream.write("# " + NOTICE + "\n")
         self.writer = csv.DictWriter(self.stream, fieldnames = self.fields)
         self.writer.writeheader()
         self.stream.flush()
 
         self.scenes = (self.run / "episodes.jsonl").open("x")
-        self.scenes.write(json.dumps({"_comment": NOTICE}) + "\n")
-        self.scenes.flush()
 
     def reset(self, *, seed = None, options = None):
         observation, info = self.env.reset(seed = seed, options = options)
@@ -226,8 +223,7 @@ def plot_history(run, validations, graphs, window = 50):
     import matplotlib.pyplot as plt
 
     with (run / "episodes.csv").open(newline = "") as stream:
-        stream.readline()  # Skip the required notice before reading the CSV header.
-        rows = list(csv.DictReader(stream))
+        rows = list(csv.DictReader(line for line in stream if not line.startswith("# ")))
 
     graphs.mkdir(parents = True, exist_ok = True)
     prefix = f"{run.parent.name}_{run.name}"
@@ -273,7 +269,7 @@ def plot_history(run, validations, graphs, window = 50):
             ax.text(0.5, 0.5, "No successful episodes yet", transform = ax.transAxes, ha = "center")
         ax.legend()
         ax.grid(True, alpha = 0.3)
-        fig.savefig(graphs / f"{prefix}_{metric}.png", dpi = 150, metadata = {"Description": NOTICE})
+        fig.savefig(graphs / f"{prefix}_{metric}.png", dpi = 150)
         plt.close(fig)
 
     steps = []
@@ -284,7 +280,7 @@ def plot_history(run, validations, graphs, window = 50):
     fig, ax = plt.subplots(figsize = (10, 4), layout = "constrained")
     ax.plot(steps, successes)
     ax.set(title = "Fixed-suite Validation Success", xlabel = "Training steps", ylabel = "Success (%)", ylim = (-5, 105))
-    fig.savefig(graphs / f"{prefix}_validation.png", dpi = 150, metadata = {"Description": NOTICE})
+    fig.savefig(graphs / f"{prefix}_validation.png", dpi = 150)
     plt.close(fig)
 
 
@@ -395,8 +391,6 @@ def train(algorithm, *, steps = 350_000, seed = 0, output = DEFAULT_RESULTS, int
     # Preserve the source files as well, so later reward or code edits do not
     # erase the implementation used to produce this run's results.
     with zipfile.ZipFile(run / "source.zip", "w") as archive:
-        archive.comment = NOTICE.encode()
-
         for relative_path in metadata["source_sha256"]:
             archive.write(Path(__file__).parent / relative_path, relative_path)
 
@@ -495,22 +489,6 @@ def train(algorithm, *, steps = 350_000, seed = 0, output = DEFAULT_RESULTS, int
     finally:
         # Close the environment even when training raises an error or is interrupted.
         monitored.close()
-
-        # Add the required notice to the log files written by SB3.
-        monitor_path = run / "episodes.monitor.csv"
-
-        if (monitor_path.exists()):
-            lines = monitor_path.read_text().splitlines()
-
-            if (lines and lines[0].startswith("#")):
-                header = json.loads(lines[0][1:])
-                lines[0] = "#" + json.dumps({"_comment": NOTICE, **header})
-                monitor_path.write_text("\n".join(lines) + "\n")
-
-        progress = run / "optimizer/progress.csv"
-
-        if (progress.exists()):
-            progress.write_text("# " + NOTICE + "\n" + progress.read_text())
 
 
 def main():

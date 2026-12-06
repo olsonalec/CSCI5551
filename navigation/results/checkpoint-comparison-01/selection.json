@@ -1,0 +1,34 @@
+{
+  "ranking": [
+    "fewest collisions",
+    "most successes",
+    "higher 10th-percentile minimum lidar range"
+  ],
+  "suite_sha256": "bb553f87b915a5525de7290835af05d57c37c2d56e35475c2cf5c39b03c17ba3",
+  "candidates": {
+    "sac-best": {
+      "source": "results/training_data/training03_proximity_v1/sac/seed0/policies/best",
+      "steps": 225000,
+      "policy_sha256": "3e85ca04d88fe95bbab076139bbcff05fe78f9e74613cf4712f4382471cce21a"
+    },
+    "sac-final": {
+      "source": "results/training_data/training03_proximity_v1/sac/seed0/policies/final",
+      "steps": 350000,
+      "policy_sha256": "5d98a6fcca7fa9d50a30148e5acb86680cc1883c8ccf58f9e9e1e90278e7f700"
+    },
+    "td3-best": {
+      "source": "results/training_data/training03_proximity_v1/td3/seed0/policies/best",
+      "steps": 345000,
+      "policy_sha256": "91f847bf3e3d7110c3da00b656af59ab460df8684225fc1057cf913e813a9a52"
+    },
+    "td3-final": {
+      "source": "results/training_data/training03_proximity_v1/td3/seed0/policies/final",
+      "steps": 350000,
+      "policy_sha256": "cbfaaf2caab0cb7ca40f8a63c62443a57b23867ddb23266c6af12f31b73f667a"
+    }
+  },
+  "selected": {
+    "sac": "sac-final",
+    "td3": "td3-best"
+  }
+}

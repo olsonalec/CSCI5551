@@ -7,7 +7,7 @@ from pathlib import Path
 
 from agents import DEFAULT_RESULTS, DWA, final_policy_path, load_policy
 from environment import EnvConfig, NavigationEnv
-from episodes import Episode, NOTICE, sample_episode, write_json
+from episodes import Episode, sample_episode, write_json
 
 
 def play(agent, *, policy = None, episode = None, seed = 90000,
@@ -54,8 +54,7 @@ def play(agent, *, policy = None, episode = None, seed = 90000,
     total_reward = 0.0
     try:
         observation, _ = env.reset(options = {"episode": episode})
-        with imageio.get_writer(video, fps = 1 / config.control_dt, codec = "libx264",
-                                output_params = ["-metadata", "comment=" + NOTICE]) as writer:
+        with imageio.get_writer(video, fps = 1 / config.control_dt, codec = "libx264") as writer:
             writer.append_data(env.frame())  # Include the starting scene in the video.
             while True:
                 started = time.monotonic()

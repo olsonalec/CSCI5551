@@ -9,8 +9,6 @@ from pathlib import Path
 import numpy as np
 
 
-NOTICE = "THIS FILE WAS MADE BY A CODEX AGENT AND MAY CONTAIN CODE WRITTEN BY AI"
-
 # Use a conservative footprint when checking whether the robot can fit in a scene.
 ROBOT_RADIUS = 0.125
 
@@ -31,7 +29,7 @@ DIFFICULTIES = (
 
 
 def write_json(path, value):
-    """Save a dictionary as JSON with the required file notice.
+    """Save a dictionary as JSON.
 
     Args:
         path (str or Path): Location where the JSON file will be saved.
@@ -40,10 +38,7 @@ def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents = True, exist_ok = True)
 
-    # JSON does not support ordinary comments, so the notice is a named member.
-    contents = {"_comment": NOTICE, **value}
-
-    text = json.dumps(contents, indent = 2, allow_nan = False)
+    text = json.dumps(value, indent = 2, allow_nan = False)
     path.write_text(text + "\n")
 
 

@@ -10,7 +10,6 @@ import numpy as np
 
 from agents import DEFAULT_RESULTS, DWA, final_policy_path, load_policy
 from environment import EnvConfig, body_delta, encode_observation
-from episodes import NOTICE
 from simulation import wheel_targets, WHEEL_RADIUS, WHEEL_SEPARATION
 
 # Change these constants to match the topics and frames on the physical robot.
@@ -261,7 +260,7 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
 
     # Refuse an existing log before connecting so a filename mistake cannot move the robot.
     with path.open("x") as output:
-        output.write(json.dumps({"_comment": NOTICE, "agent": agent, "goal_odom": list(goal), "execute": execute,
+        output.write(json.dumps({"agent": agent, "goal_odom": list(goal), "execute": execute,
                                  "policy": str(policy), "policy_sha256": spec.get("policy_sha256"),
                                  "scan_yaw_rad": SCAN_YAW, "url": url}) + "\n")
         bridge = Rosbridge(url)
@@ -271,6 +270,7 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                 tick = time.monotonic()
                 telemetry = bridge.snapshot()
                 action = np.zeros(2)
+                wheels = np.zeros(2)
                 status = "waiting_for_fresh_sensors"
                 done = False
                 diagnostics = {}
@@ -310,6 +310,7 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                 now = time.monotonic()
                 if (now - tick > config.control_dt or not fresh(telemetry, now)):
                     action = np.zeros(2)
+                    wheels = np.zeros(2)
                     status = "deadline_or_staleness_stop"
                 odom = telemetry.get(ODOM_TOPIC)
                 if (odom):
@@ -323,7 +324,9 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                 for topic, reading in telemetry.items():
                     sensor_stamps[topic] = reading.stamp
                 output.write(json.dumps({"monotonic": now, "status": status,
-                                         "action": action.tolist(), "sensor_stamps": sensor_stamps,
+                                         "action": action.tolist(),
+                                         "wheel_targets_rad_s": wheels.tolist(),
+                                         "sensor_stamps": sensor_stamps,
                                          **diagnostics}) + "\n")
                 output.flush()
                 print(status, action, flush = True)

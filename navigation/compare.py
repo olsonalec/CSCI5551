@@ -10,7 +10,7 @@ import numpy as np
 
 from agents import DWA, load_policy
 from environment import EnvConfig, NavigationEnv
-from episodes import NOTICE, assert_disjoint, read_suite, write_json, fingerprint
+from episodes import assert_disjoint, read_suite, write_json, fingerprint
 
 
 def evaluate(policy, episodes, config = EnvConfig()):
@@ -106,7 +106,6 @@ def summarize(rows):
 def write_csv(path, rows):
     """Write dictionaries with a shared header to a CSV file."""
     with Path(path).open("w", newline = "") as stream:
-        stream.write("# " + NOTICE + "\n")
         writer = csv.DictWriter(stream, fieldnames = list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
@@ -217,6 +216,71 @@ def compare(policies, suite_path, output):
         "suite_sha256": fingerprint(suite),
         "evaluation_source_sha256": source_hashes,
     })
+    write_reports(output, suite, aggregate, per_episode)
+    return aggregate
+
+
+def write_episode_report(path, seeds, rows):
+    """Show paired results in suite order and collect disagreements and collisions."""
+    outcomes = {"success": "Success", "collision": "Collision", "timeout": "Timeout"}
+    labels = list(dict.fromkeys(row["label"] for row in rows))
+    display = {label: label.replace("|", r"\|") for label in labels}
+    paired = {(row["episode"], row["label"]): row for row in rows}
+    expected = {(index, label) for index in range(len(seeds)) for label in labels}
+    if len(paired) != len(rows) or paired.keys() != expected:
+        raise ValueError("expected one result per episode and controller")
+
+    lines = [
+        "# Episode-by-episode comparison", "",
+        f"Each controller ran the same **{len(seeds)} held-out episodes**. "
+        "Episode numbers are zero-based indices into `suite.json`.", "",
+        "## Collision index", "",
+    ]
+    for label in labels:
+        collisions = [str(index) for index in range(len(seeds))
+                      if paired[index, label]["outcome"] == "collision"]
+        indices = ", ".join(collisions) if collisions else "None"
+        lines.append(f"- **{display[label]}** ({len(collisions)}) · {indices}")
+
+    differences = []
+    detail = []
+    for index, seed in enumerate(seeds):
+        cells = []
+        by_outcome = defaultdict(list)
+        for label in labels:
+            row = paired[index, label]
+            outcome = row["outcome"]
+            by_outcome[outcome].append(display[label])
+            cells.append(f"**{outcomes[outcome]}** · {row['time']:.1f} s · {row['path_length']:.2f} m")
+        detail.append(f"| {index} | {seed} | " + " | ".join(cells) + " |")
+        if len(by_outcome) > 1:
+            groups = [", ".join(by_outcome[outcome]) if by_outcome[outcome] else "—"
+                      for outcome in outcomes]
+            differences.append(f"| {index} | " + " | ".join(groups) + " |")
+
+    lines += ["", f"## Different outcomes ({len(differences)} episodes)", ""]
+    if differences:
+        lines += ["| Episode | Reached goal | Collided | Timed out |",
+                  "|---:|---|---|---|", *differences]
+    else:
+        lines.append("All controllers had the same outcome on each episode.")
+    lines += [
+        "", "## All episodes", "",
+        "Each cell shows the outcome, elapsed time, and distance traveled up to that outcome.", "",
+        "| Episode | Suite seed | " + " | ".join(display.values()) + " |",
+        "|---:|---:|" + "---|" * len(labels),
+        *detail,
+    ]
+    path.write_text("\n".join(lines) + "\n", encoding = "utf-8")
+
+
+def write_reports(output, suite, aggregate, per_episode):
+    """Write the human-readable summary, plots, and paired episode report."""
+    episode_count = len(suite["episodes"])
+    seeds = suite.get("seeds")
+    if not isinstance(seeds, list) or len(seeds) != episode_count:
+        seeds = ["—"] * episode_count
+    write_episode_report(output / "episodes.md", seeds, per_episode)
 
     import matplotlib
     matplotlib.use("Agg")
@@ -233,8 +297,8 @@ def compare(policies, suite_path, output):
             errors.append(aggregate[name][metric]["seed_sd"] or 0)
         ax.bar(names, means, yerr = errors, capsize = 4)
         ax.set(title = metric.replace("_", " "), ylim = (0, 1.05))
-    fig.suptitle("Identical held-out episodes; error bars = training-seed SD")
-    fig.savefig(output / "outcomes.png", dpi = 160, metadata = {"Description": NOTICE})
+    fig.suptitle(f"{episode_count} held-out episodes per controller · error bars show training-seed SD")
+    fig.savefig(output / "outcomes.png", dpi = 160)
     plt.close(fig)
 
     # Label undefined success-only statistics rather than plotting them as measured zeros.
@@ -268,23 +332,36 @@ def compare(policies, suite_path, output):
                   "mean_success_path_length": "success path length (m)",
                   "mean_success_weighted_directness": "success weighted directness"}
         ax.set_title(titles[metric], fontsize = 10)
-    fig.suptitle("Success-only time/path; directness includes failures as zero")
-    fig.savefig(output / "navigation.png", dpi = 160, metadata = {"Description": NOTICE})
+    fig.suptitle("Time and path on successes · directness counts failures as zero")
+    fig.savefig(output / "navigation.png", dpi = 160)
     plt.close(fig)
 
-    lines = ["<!-- " + NOTICE + " -->", "# Frozen policy comparison", "",
-             "| Method | Runs | Success | Collision | Timeout |", "|---|---:|---:|---:|---:|"]
+    lines = [
+        "# Frozen policy comparison", "",
+        f"Each controller ran **{episode_count} held-out test episodes**. "
+        f"The comparison includes **{len(per_episode)} controller-episode trials**.", "",
+        "[Episode-by-episode results and collision index](episodes.md) · "
+        "[Outcome rates plot](outcomes.png) · [Navigation metrics plot](navigation.png)", "",
+        "| Method | Controllers | Trials | Success | Collision | Timeout | "
+        "Mean successful time (s) | Mean successful path (m) | Success-weighted directness |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
     for name, metrics in aggregate.items():
-        lines.append(f"| {name} | {metrics['runs']} | {metrics['success_rate']['mean']:.3f} | "
-                     f"{metrics['collision_rate']['mean']:.3f} | {metrics['timeout_rate']['mean']:.3f} |")
-    lines += ["", "SD is across independently trained seeds; one run gives no seed uncertainty.",
-              "DWA is deterministic, untrained, and uses the same observations and action limits.",
-              "Minimum range is from the LiDAR origin, not footprint clearance. Directness uses",
-              "straight-line distance, not the unknown shortest collision-free path.",
-              "Success-only time/path means exclude failures; read them alongside failure rates.",
-              "Training budgets are in per_policy.csv; compare equal budgets for scientific claims."]
-    (output / "report.md").write_text("\n".join(lines) + "\n")
-    return aggregate
+        trials = metrics["runs"] * episode_count
+        cells = [name, str(metrics["runs"]), str(trials)]
+        for outcome in ("success", "collision", "timeout"):
+            rate = metrics[f"{outcome}_rate"]["mean"]
+            cells.append(f"{round(rate * trials)} ({rate:.1%})")
+        for metric in ("mean_success_time", "mean_success_path_length", "mean_success_weighted_directness"):
+            value = metrics.get(metric, {}).get("mean")
+            cells.append(f"{value:.2f}" if value is not None else "—")
+        lines.append("| " + " | ".join(cells) + " |")
+    lines += [
+        "", "Time and path means use successful episodes. Success-weighted directness is the "
+        "straight-line distance divided by distance traveled on successes, with zero for failures.",
+        "Error bars in the outcome plot show standard deviation across independently trained seeds.",
+    ]
+    (output / "report.md").write_text("\n".join(lines) + "\n", encoding = "utf-8")
 
 
 def main():

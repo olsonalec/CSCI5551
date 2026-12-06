@@ -1,0 +1,237 @@
+{
+  "environment": {
+    "beams": 72,
+    "lidar_range": 3.5,
+    "control_dt": 0.2,
+    "max_steps": 600,
+    "goal_radius": 0.2,
+    "goal_distance_scale": 8.485281374238571
+  },
+  "results": {
+    "sac": {
+      "runs": 1,
+      "success_rate": {
+        "mean": 0.925,
+        "seed_sd": null
+      },
+      "collision_rate": {
+        "mean": 0.025,
+        "seed_sd": null
+      },
+      "timeout_rate": {
+        "mean": 0.05,
+        "seed_sd": null
+      },
+      "mean_return": {
+        "mean": 24.906390256256156,
+        "seed_sd": null
+      },
+      "mean_path_length": {
+        "mean": 4.586475905985101,
+        "seed_sd": null
+      },
+      "mean_time": {
+        "mean": 30.184999999992236,
+        "seed_sd": null
+      },
+      "mean_minimum_lidar_range": {
+        "mean": 0.28701187651604415,
+        "seed_sd": null
+      },
+      "mean_success_weighted_directness": {
+        "mean": 0.8358165852310637,
+        "seed_sd": null
+      },
+      "mean_success_time": {
+        "mean": 25.92432432432127,
+        "seed_sd": null
+      },
+      "mean_success_path_length": {
+        "mean": 4.395329552947894,
+        "seed_sd": null
+      }
+    },
+    "td3": {
+      "runs": 1,
+      "success_rate": {
+        "mean": 0.875,
+        "seed_sd": null
+      },
+      "collision_rate": {
+        "mean": 0.125,
+        "seed_sd": null
+      },
+      "timeout_rate": {
+        "mean": 0.0,
+        "seed_sd": null
+      },
+      "mean_return": {
+        "mean": 24.041602376585068,
+        "seed_sd": null
+      },
+      "mean_path_length": {
+        "mean": 4.5018467120426875,
+        "seed_sd": null
+      },
+      "mean_time": {
+        "mean": 27.459999999997372,
+        "seed_sd": null
+      },
+      "mean_minimum_lidar_range": {
+        "mean": 0.2523177687078714,
+        "seed_sd": null
+      },
+      "mean_success_weighted_directness": {
+        "mean": 0.7903032983865579,
+        "seed_sd": null
+      },
+      "mean_success_time": {
+        "mean": 26.828571428568146,
+        "seed_sd": null
+      },
+      "mean_success_path_length": {
+        "mean": 4.477018173494998,
+        "seed_sd": null
+      }
+    },
+    "dwa": {
+      "runs": 1,
+      "success_rate": {
+        "mean": 0.625,
+        "seed_sd": null
+      },
+      "collision_rate": {
+        "mean": 0.3,
+        "seed_sd": null
+      },
+      "timeout_rate": {
+        "mean": 0.075,
+        "seed_sd": null
+      },
+      "mean_return": {
+        "mean": 13.98293226659556,
+        "seed_sd": null
+      },
+      "mean_path_length": {
+        "mean": 3.2663154513618577,
+        "seed_sd": null
+      },
+      "mean_time": {
+        "mean": 27.639999999991026,
+        "seed_sd": null
+      },
+      "mean_minimum_lidar_range": {
+        "mean": 0.20793936289846898,
+        "seed_sd": null
+      },
+      "mean_success_weighted_directness": {
+        "mean": 0.5900394219501536,
+        "seed_sd": null
+      },
+      "mean_success_time": {
+        "mean": 23.999999999997613,
+        "seed_sd": null
+      },
+      "mean_success_path_length": {
+        "mean": 4.196946599011839,
+        "seed_sd": null
+      }
+    }
+  },
+  "policies": {
+    "sac": {
+      "path": "results/final_policy/sac",
+      "policy_sha256": "c01dfa4e0244ae4a6b40f4726d3fdf6dbb7965a9bcab6d515ec0581d3a859048",
+      "steps": 350000,
+      "seed": 0,
+      "training_source_sha256": {
+        "agents.py": "d0150ca5bb76e1f2ca9d1e3e728aceb17750dc46829f5f92e085bfcfd0921ce2",
+        "assets/robot.xml": "78ea2acd3d55c369534d29798fad08324ec3b7d71fc1f32f3a33bcd9077b1592",
+        "compare.py": "4cf2bd05faa51c5c036940f4d1a627d3fcffb078a1470e13df6e08050be43fb9",
+        "environment.py": "d84cf98d2360bb9e41628fafaf0c64bb95313c5261ce44986afb11ea5e58e6d4",
+        "episodes.py": "25594bf9ba9549499a6809c05290176fb8a0fc9171c36b0b395942e39d9a1267",
+        "requirements.txt": "02bfa7e987499cb4658e08efc5cd4076eae18079f7b3682591c0432a835f2c1e",
+        "robot.py": "a652b3149d8350196b6efc4a807785dbbaea4b349cdc7399f2ae2efd05c67c5f",
+        "robot_watchdog.py": "138ad2d8b4ed250762a7c6b9caf7e6ad3d3c12c98293814b9ede44d181f81b79",
+        "simulation.py": "999cf8d1c2ba304d934a4d02763520b646f06e5f18165822f6d039d9c3c840e8",
+        "test.py": "934415aa67d6b20e7b41bd65fa6dab5ea138a23043f43761db32e796ea8d8cf7",
+        "train.py": "f1cc0bcba74a3999305620125ddc45a4cb2d03a09843d051c4d6339023025559"
+      },
+      "training_versions": {
+        "python": "3.15.2",
+        "numpy": "2.5.4",
+        "mujoco": "3.17.0",
+        "gymnasium": "1.4.0",
+        "stable-baselines3": "2.9.2",
+        "torch": "2.15.0"
+      },
+      "agent": {
+        "learning_rate": 0.0003,
+        "buffer_size": 100000,
+        "learning_starts": 2000,
+        "batch_size": 256,
+        "gamma": 0.99,
+        "tau": 0.005,
+        "hidden_size": 128
+      }
+    },
+    "td3": {
+      "path": "results/final_policy/td3",
+      "policy_sha256": "054bdd2a75840d993e11a7417d6a431f97c6850d0e382d6bd4ef25e91d435936",
+      "steps": 350000,
+      "seed": 0,
+      "training_source_sha256": {
+        "agents.py": "d0150ca5bb76e1f2ca9d1e3e728aceb17750dc46829f5f92e085bfcfd0921ce2",
+        "assets/robot.xml": "78ea2acd3d55c369534d29798fad08324ec3b7d71fc1f32f3a33bcd9077b1592",
+        "compare.py": "4cf2bd05faa51c5c036940f4d1a627d3fcffb078a1470e13df6e08050be43fb9",
+        "environment.py": "d84cf98d2360bb9e41628fafaf0c64bb95313c5261ce44986afb11ea5e58e6d4",
+        "episodes.py": "25594bf9ba9549499a6809c05290176fb8a0fc9171c36b0b395942e39d9a1267",
+        "requirements.txt": "02bfa7e987499cb4658e08efc5cd4076eae18079f7b3682591c0432a835f2c1e",
+        "robot.py": "a652b3149d8350196b6efc4a807785dbbaea4b349cdc7399f2ae2efd05c67c5f",
+        "robot_watchdog.py": "138ad2d8b4ed250762a7c6b9caf7e6ad3d3c12c98293814b9ede44d181f81b79",
+        "simulation.py": "999cf8d1c2ba304d934a4d02763520b646f06e5f18165822f6d039d9c3c840e8",
+        "test.py": "934415aa67d6b20e7b41bd65fa6dab5ea138a23043f43761db32e796ea8d8cf7",
+        "train.py": "f1cc0bcba74a3999305620125ddc45a4cb2d03a09843d051c4d6339023025559"
+      },
+      "training_versions": {
+        "python": "3.15.2",
+        "numpy": "2.5.4",
+        "mujoco": "3.17.0",
+        "gymnasium": "1.4.0",
+        "stable-baselines3": "2.9.2",
+        "torch": "2.15.0"
+      },
+      "agent": {
+        "learning_rate": 0.0003,
+        "buffer_size": 100000,
+        "learning_starts": 2000,
+        "batch_size": 256,
+        "gamma": 0.99,
+        "tau": 0.005,
+        "hidden_size": 128
+      }
+    },
+    "dwa": {
+      "path": "dwa",
+      "policy_sha256": null,
+      "steps": 0,
+      "seed": null,
+      "training_source_sha256": null,
+      "training_versions": null,
+      "agent": null
+    }
+  },
+  "suite_sha256": "ec1a048c3544c574a986009af6a5ce0b63c58c85509b098449025ef59ffe59bd",
+  "evaluation_source_sha256": {
+    "episodes.py": "25594bf9ba9549499a6809c05290176fb8a0fc9171c36b0b395942e39d9a1267",
+    "agents.py": "d0150ca5bb76e1f2ca9d1e3e728aceb17750dc46829f5f92e085bfcfd0921ce2",
+    "test.py": "934415aa67d6b20e7b41bd65fa6dab5ea138a23043f43761db32e796ea8d8cf7",
+    "simulation.py": "999cf8d1c2ba304d934a4d02763520b646f06e5f18165822f6d039d9c3c840e8",
+    "robot.py": "116b078dc43c2721459cfe00690ece076c60a1084e173556f6608e921d6cd629",
+    "compare.py": "4cf2bd05faa51c5c036940f4d1a627d3fcffb078a1470e13df6e08050be43fb9",
+    "robot_watchdog.py": "138ad2d8b4ed250762a7c6b9caf7e6ad3d3c12c98293814b9ede44d181f81b79",
+    "train.py": "f1cc0bcba74a3999305620125ddc45a4cb2d03a09843d051c4d6339023025559",
+    "environment.py": "d84cf98d2360bb9e41628fafaf0c64bb95313c5261ce44986afb11ea5e58e6d4",
+    "assets/robot.xml": "78ea2acd3d55c369534d29798fad08324ec3b7d71fc1f32f3a33bcd9077b1592"
+  }
+}
