@@ -1,0 +1,47 @@
+# Python caches, local environments, and build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+/build/
+/dist/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+/.aws/
+/.codex/
+
+# Editor and OS files
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Training runs, local recordings, and robot telemetry
+/navigation/results/training_data/
+/navigation/results/robot_runs/
+/navigation/videos/
+/videos/
+robot-run*.jsonl
+replay_buffer.pkl
+*.bag
+*.bag.active
+*.log
+
+# LaTeX build intermediates
+/reports/**/*.aux
+/reports/**/*.bbl
+/reports/**/*.blg
+/reports/**/*.fdb_latexmk
+/reports/**/*.fls
+/reports/**/*.out
+/reports/**/*.synctex.gz
+/reports/**/*.toc
