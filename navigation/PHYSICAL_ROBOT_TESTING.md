@@ -80,6 +80,19 @@ y_goal = y0 + f*sin(theta0) + l*cos(theta0)
 `theta0` is the starting yaw in radians. Re-establish this coordinate relationship
 if we pick up or manually reposition the robot.
 
+To skip this conversion, add `--relative`. `--goal F L` then means `F` meters
+forward and `L` meters left of the robot's pose when the run starts; `robot.py`
+reads the first fresh odometry message, prints the resulting odometry-frame goal,
+and records both in the log:
+
+```bash
+python robot.py sac --url ws://ROBOT_IP:9090 --goal 0.5 0.0 --relative --log results/robot_runs/sac-rel-dry.jsonl
+```
+
+In either mode, `robot.py` refuses to start if the robot is already within the goal
+radius before moving. This usually means the goal was written for an earlier
+odometry pose.
+
 ## Checking obstacle detection while stationary
 
 Keep `--execute` off. With the robot in the same pose and the same goal, log a
