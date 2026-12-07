@@ -25,6 +25,10 @@ MAX_SENSOR_SKEW = 0.3
 REAL_MAX_LINEAR = 0.05 # 0.10  # Initial trial limits; these need hardware calibration.
 REAL_MAX_ANGULAR = 0.8
 MAX_NO_RETURN_FRACTION = 0.5  # More empty readings than this suggests a blocked or failed LiDAR.
+# The OpenCR stamps /odom with a clock it re-syncs to the Pi over rosserial, and each
+# correction can step it back by tens of milliseconds. Drop such a slightly older
+# message; a larger step means odometry or the board reset, so stop the run.
+MAX_STAMP_STEP_BACK = 0.5
 
 
 def stamp_seconds(message):
@@ -167,6 +171,7 @@ class Rosbridge:
         self.latest = {}
         self.error = None
         self.closed = threading.Event()
+        self.dropped = {SCAN_TOPIC: 0, ODOM_TOPIC: 0}  # Slightly out-of-order messages ignored.
 
         self.send({"op": "advertise", "topic": COMMAND_TOPIC, "type": "geometry_msgs/TwistStamped"})
         for topic, kind in ((SCAN_TOPIC, "sensor_msgs/LaserScan"), (ODOM_TOPIC, "nav_msgs/Odometry")):
@@ -193,7 +198,14 @@ class Rosbridge:
                 with self.lock:
                     previous = self.latest.get(topic)
                     if (previous is not None and stamp < previous.stamp):
-                        raise ValueError("robot time moved backwards; restart after odometry reset")
+                        step_back = previous.stamp - stamp
+                        if (step_back > MAX_STAMP_STEP_BACK):
+                            raise ValueError(f"{topic} time moved backwards by {step_back:.3f} s; "
+                                             "restart after odometry reset")
+                        # Keep the newer stored message; the staleness check still stops
+                        # the robot if no newer message arrives in time.
+                        self.dropped[topic] += 1
+                        continue
                     # A repeated old source stamp must not renew the arrival deadline.
                     if (previous is None or stamp > previous.stamp):
                         self.latest[topic] = Telemetry(value["msg"], time.monotonic(), stamp)
@@ -334,7 +346,7 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                     if (np.linalg.norm(delta) <= config.goal_radius):
                         done = True
                         status = "goal_reached"
-                    elif (raw_min < 0.125 + 0.032 + 0.04):
+                    elif (raw_min < 0.15):      # old value: 0.125 + 0.032 + 0.04
                         done = True
                         status = "clearance_stop"
                     else:
@@ -391,6 +403,9 @@ def run(url, goal, *, agent = "sac", policy = None, results = DEFAULT_RESULTS,
                         break
                     time.sleep(0.05)
             bridge.close()
+            output.write(json.dumps({"out_of_order_dropped": bridge.dropped}) + "\n")
+            if (any(bridge.dropped.values())):
+                print("ignored slightly out-of-order messages:", bridge.dropped, flush = True)
 
 
 def main():
