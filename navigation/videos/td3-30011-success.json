@@ -1,0 +1,67 @@
+{
+  "agent": "td3",
+  "policy": "results/final_policy/best/td3",
+  "environment": {
+    "beams": 72,
+    "lidar_range": 3.5,
+    "control_dt": 0.2,
+    "max_steps": 600,
+    "goal_radius": 0.2,
+    "goal_distance_scale": 8.485281374238571
+  },
+  "episode": {
+    "start": [
+      -0.13286631358654066,
+      -1.7041148809874451,
+      -0.3948080667004019
+    ],
+    "goal": [
+      -2.385004163023843,
+      0.3846242139259526
+    ],
+    "obstacles": [
+      {
+        "x": -0.6283366404627473,
+        "y": -1.2445922801064977,
+        "radius": 0.19497713498686498,
+        "amplitude": 0.0,
+        "period": 12.0,
+        "phase": 0.0
+      },
+      {
+        "x": -1.8895338361476368,
+        "y": -0.07489838695499507,
+        "radius": 0.15455098385231714,
+        "amplitude": 0.25,
+        "period": 12.0,
+        "phase": -8.363188839876779
+      },
+      {
+        "x": 0.41579882662671486,
+        "y": -0.4714597984001161,
+        "radius": 0.19923606683172623,
+        "amplitude": 0.0,
+        "period": 12.0,
+        "phase": 0.0
+      }
+    ],
+    "room_half": 3.0
+  },
+  "outcome": "success",
+  "return": 22.107506307980223,
+  "metrics": {
+    "outcome": "success",
+    "is_success": true,
+    "goal_distance": 0.1704580426867934,
+    "path_length": 3.3739050365580483,
+    "elapsed_time": 19.799999999999905,
+    "minimum_lidar_range": 0.22345170378684998,
+    "initial_distance": 3.071688263068371,
+    "reward_terms": {
+      "progress": 0.1698228625861961,
+      "time": -0.01,
+      "proximity": -0.003613530099391943,
+      "terminal": 10.0
+    }
+  }
+}

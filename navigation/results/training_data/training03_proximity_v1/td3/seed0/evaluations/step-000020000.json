@@ -1,0 +1,116 @@
+{
+  "metrics": {
+    "success_rate": 0.0,
+    "collision_rate": 0.8,
+    "timeout_rate": 0.2,
+    "mean_return": -11.14526803848873,
+    "mean_path_length": 4.597304767209467,
+    "mean_time": 42.699999999985984,
+    "mean_minimum_lidar_range": 0.12083057314157486,
+    "mean_success_weighted_directness": 0.0,
+    "mean_success_time": null,
+    "mean_success_path_length": null
+  },
+  "episodes": [
+    {
+      "episode": 0,
+      "episode_sha256": "f54ecc6b23ad4795320548088050b870ceb8bb88991ecad87bd7fdf99e846443",
+      "outcome": "timeout",
+      "return": -18.291559297066982,
+      "path_length": 12.350131481117637,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.2041340470314026,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 1,
+      "episode_sha256": "6cce9b87fa041c845290e040a3625ec877e7c83343e0f6fb23e6e499883ce4ee",
+      "outcome": "collision",
+      "return": -11.211778924107369,
+      "path_length": 0.9787323097122312,
+      "time": 6.999999999999451,
+      "minimum_lidar_range": 0.07217276841402054,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 2,
+      "episode_sha256": "72460fcc5f5898b380d52a05fdfbef421c021f2603d67b02923dfeb6442169ac",
+      "outcome": "collision",
+      "return": -15.799556076447328,
+      "path_length": 5.827506735275864,
+      "time": 60.600000000028096,
+      "minimum_lidar_range": 0.10113392770290375,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 3,
+      "episode_sha256": "cb7a36f9a46128efce2dcd8e3184946faf2c5efe27abe60b606d1a9e93070266",
+      "outcome": "collision",
+      "return": 3.227444751126969,
+      "path_length": 7.7210480951361555,
+      "time": 52.60000000001832,
+      "minimum_lidar_range": 0.10868864506483078,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 4,
+      "episode_sha256": "5c341b28399c39139da97cf01d80762f03f5585dea06aafb2707757a641d938e",
+      "outcome": "collision",
+      "return": -12.104072934126464,
+      "path_length": 0.9792006815350942,
+      "time": 8.199999999999408,
+      "minimum_lidar_range": 0.10611526668071747,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 5,
+      "episode_sha256": "7bc76036b8f4f1f813b11a319d67e90513be05f3cef30499b53f713ffbf3820c",
+      "outcome": "collision",
+      "return": -14.38898226451503,
+      "path_length": 0.26438878030810875,
+      "time": 2.1999999999999793,
+      "minimum_lidar_range": 0.10562298446893692,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 6,
+      "episode_sha256": "61696bf57dc12ceb741e8f32c86e6e050f8a020d5fc89d1bdf5a53598e088f3d",
+      "outcome": "collision",
+      "return": -13.228118028957741,
+      "path_length": 0.5854777991415733,
+      "time": 4.1999999999997595,
+      "minimum_lidar_range": 0.08973097056150436,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 7,
+      "episode_sha256": "84309a5c583a72e3bbb7173755d5d9edb8d186b405902df259b512f63496196f",
+      "outcome": "collision",
+      "return": -0.2241085276451127,
+      "path_length": 6.874990482758052,
+      "time": 47.20000000001172,
+      "minimum_lidar_range": 0.10575208067893982,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 8,
+      "episode_sha256": "5cd60c8ab07298db4a87635495eef4d8505636827181307ca19a54996747b1da",
+      "outcome": "collision",
+      "return": -12.59061134748324,
+      "path_length": 0.7231863214157138,
+      "time": 4.999999999999671,
+      "minimum_lidar_range": 0.09029452502727509,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 9,
+      "episode_sha256": "ef055214689805a5c8865853e17d7c2fb68f220a6d7152d88c12ff2e98329412",
+      "outcome": "timeout",
+      "return": -16.841337735664993,
+      "path_length": 9.668384985694239,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.22466051578521729,
+      "success_weighted_directness": 0.0
+    }
+  ]
+}

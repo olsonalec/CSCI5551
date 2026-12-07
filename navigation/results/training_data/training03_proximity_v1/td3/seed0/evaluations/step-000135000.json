@@ -1,0 +1,116 @@
+{
+  "metrics": {
+    "success_rate": 0.3,
+    "collision_rate": 0.3,
+    "timeout_rate": 0.4,
+    "mean_return": 2.989922312798588,
+    "mean_path_length": 8.697849092059041,
+    "mean_time": 70.55999999996017,
+    "mean_minimum_lidar_range": 0.26228521913290026,
+    "mean_success_weighted_directness": 0.22564250225888763,
+    "mean_success_time": 29.933333333334076,
+    "mean_success_path_length": 4.679201713320539
+  },
+  "episodes": [
+    {
+      "episode": 0,
+      "episode_sha256": "f54ecc6b23ad4795320548088050b870ceb8bb88991ecad87bd7fdf99e846443",
+      "outcome": "timeout",
+      "return": -21.25885866698374,
+      "path_length": 11.784630147949752,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.17288683354854584,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 1,
+      "episode_sha256": "6cce9b87fa041c845290e040a3625ec877e7c83343e0f6fb23e6e499883ce4ee",
+      "outcome": "success",
+      "return": 19.53959299242789,
+      "path_length": 2.408839469040931,
+      "time": 13.800000000001278,
+      "minimum_lidar_range": 0.26390260457992554,
+      "success_weighted_directness": 0.9837864370184661
+    },
+    {
+      "episode": 2,
+      "episode_sha256": "72460fcc5f5898b380d52a05fdfbef421c021f2603d67b02923dfeb6442169ac",
+      "outcome": "collision",
+      "return": -4.535691052719166,
+      "path_length": 3.3816498557151493,
+      "time": 22.399999999998464,
+      "minimum_lidar_range": 0.08439810574054718,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 3,
+      "episode_sha256": "cb7a36f9a46128efce2dcd8e3184946faf2c5efe27abe60b606d1a9e93070266",
+      "outcome": "timeout",
+      "return": 15.873678850012412,
+      "path_length": 16.04496080071745,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.632415771484375,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 4,
+      "episode_sha256": "5c341b28399c39139da97cf01d80762f03f5585dea06aafb2707757a641d938e",
+      "outcome": "collision",
+      "return": -2.114076265367723,
+      "path_length": 4.813776547450125,
+      "time": 34.59999999999632,
+      "minimum_lidar_range": 0.07487785071134567,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 5,
+      "episode_sha256": "7bc76036b8f4f1f813b11a319d67e90513be05f3cef30499b53f713ffbf3820c",
+      "outcome": "timeout",
+      "return": -14.3459893909207,
+      "path_length": 13.040042888207102,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.14581049978733063,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 6,
+      "episode_sha256": "61696bf57dc12ceb741e8f32c86e6e050f8a020d5fc89d1bdf5a53598e088f3d",
+      "outcome": "collision",
+      "return": -6.905285199039227,
+      "path_length": 9.946054615312427,
+      "time": 78.79999999999775,
+      "minimum_lidar_range": 0.08845401555299759,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 7,
+      "episode_sha256": "84309a5c583a72e3bbb7173755d5d9edb8d186b405902df259b512f63496196f",
+      "outcome": "success",
+      "return": 28.134488079759674,
+      "path_length": 5.512826943397779,
+      "time": 33.399999999994854,
+      "minimum_lidar_range": 0.5593929886817932,
+      "success_weighted_directness": 0.7509346997522109
+    },
+    {
+      "episode": 8,
+      "episode_sha256": "5cd60c8ab07298db4a87635495eef4d8505636827181307ca19a54996747b1da",
+      "outcome": "timeout",
+      "return": -7.318808620016693,
+      "path_length": 13.929770925276788,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.1743091642856598,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 9,
+      "episode_sha256": "ef055214689805a5c8865853e17d7c2fb68f220a6d7152d88c12ff2e98329412",
+      "outcome": "success",
+      "return": 22.83017240083315,
+      "path_length": 6.115938727522907,
+      "time": 42.6000000000061,
+      "minimum_lidar_range": 0.42640435695648193,
+      "success_weighted_directness": 0.5217038858181994
+    }
+  ]
+}

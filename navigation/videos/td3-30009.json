@@ -1,0 +1,83 @@
+{
+  "agent": "td3",
+  "policy": "results/final_policy/best/td3",
+  "environment": {
+    "beams": 72,
+    "lidar_range": 3.5,
+    "control_dt": 0.2,
+    "max_steps": 600,
+    "goal_radius": 0.2,
+    "goal_distance_scale": 8.485281374238571
+  },
+  "episode": {
+    "start": [
+      -2.3358546830172084,
+      -1.006807839983102,
+      0.68764774111962
+    ],
+    "goal": [
+      2.3323699704345886,
+      1.0898081789174463
+    ],
+    "obstacles": [
+      {
+        "x": -1.308845259257813,
+        "y": -0.5455523158249813,
+        "radius": 0.27113880605822716,
+        "amplitude": 0.0,
+        "period": 12.0,
+        "phase": 0.0
+      },
+      {
+        "x": -0.001742356291309921,
+        "y": 0.041500169467172165,
+        "radius": 0.17083584403977592,
+        "amplitude": 0.25,
+        "period": 12.0,
+        "phase": -8.931605448002957
+      },
+      {
+        "x": 1.3053605466751934,
+        "y": 0.6285526547593256,
+        "radius": 0.17847132306753985,
+        "amplitude": 0.25,
+        "period": 12.0,
+        "phase": -13.93330449888461
+      },
+      {
+        "x": -0.02022103304002565,
+        "y": 1.9202906224695755,
+        "radius": 0.20107575394401356,
+        "amplitude": 0.0,
+        "period": 12.0,
+        "phase": 0.0
+      },
+      {
+        "x": -1.163867460948837,
+        "y": 0.4569518715496226,
+        "radius": 0.2109236915318505,
+        "amplitude": 0.0,
+        "period": 12.0,
+        "phase": 0.0
+      }
+    ],
+    "room_half": 3.0
+  },
+  "outcome": "success",
+  "return": 32.273524861199604,
+  "metrics": {
+    "outcome": "success",
+    "is_success": true,
+    "goal_distance": 0.18623671627316485,
+    "path_length": 6.138067115646104,
+    "elapsed_time": 35.59999999999754,
+    "minimum_lidar_range": 0.2925514280796051,
+    "initial_distance": 5.117380271112247,
+    "reward_terms": {
+      "progress": 0.1235279940907337,
+      "time": -0.01,
+      "proximity": -0.0,
+      "terminal": 10.0
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "metrics": {
+    "success_rate": 0.0,
+    "collision_rate": 0.8,
+    "timeout_rate": 0.2,
+    "mean_return": -9.815081633971364,
+    "mean_path_length": 3.2944155972168296,
+    "mean_time": 30.319999999980315,
+    "mean_minimum_lidar_range": 0.17262381613254546,
+    "mean_success_weighted_directness": 0.0,
+    "mean_success_time": null,
+    "mean_success_path_length": null
+  },
+  "episodes": [
+    {
+      "episode": 0,
+      "episode_sha256": "f54ecc6b23ad4795320548088050b870ceb8bb88991ecad87bd7fdf99e846443",
+      "outcome": "timeout",
+      "return": -15.281742861082048,
+      "path_length": 11.767572085428961,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.20159010589122772,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 1,
+      "episode_sha256": "6cce9b87fa041c845290e040a3625ec877e7c83343e0f6fb23e6e499883ce4ee",
+      "outcome": "collision",
+      "return": -11.62976299278262,
+      "path_length": 1.0931752554391811,
+      "time": 8.799999999999608,
+      "minimum_lidar_range": 0.09370630979537964,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 2,
+      "episode_sha256": "72460fcc5f5898b380d52a05fdfbef421c021f2603d67b02923dfeb6442169ac",
+      "outcome": "collision",
+      "return": -13.335189651820404,
+      "path_length": 0.5402705978477254,
+      "time": 3.599999999999825,
+      "minimum_lidar_range": 0.1024136021733284,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 3,
+      "episode_sha256": "cb7a36f9a46128efce2dcd8e3184946faf2c5efe27abe60b606d1a9e93070266",
+      "outcome": "timeout",
+      "return": 9.72685114348555,
+      "path_length": 13.275657208864915,
+      "time": 119.99999999990173,
+      "minimum_lidar_range": 0.7542272806167603,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 4,
+      "episode_sha256": "5c341b28399c39139da97cf01d80762f03f5585dea06aafb2707757a641d938e",
+      "outcome": "collision",
+      "return": -11.537165435886784,
+      "path_length": 0.9686638397162208,
+      "time": 7.399999999999407,
+      "minimum_lidar_range": 0.08479505777359009,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 5,
+      "episode_sha256": "7bc76036b8f4f1f813b11a319d67e90513be05f3cef30499b53f713ffbf3820c",
+      "outcome": "collision",
+      "return": -13.89250098621647,
+      "path_length": 0.4474737053476522,
+      "time": 3.599999999999825,
+      "minimum_lidar_range": 0.09734413027763367,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 6,
+      "episode_sha256": "61696bf57dc12ceb741e8f32c86e6e050f8a020d5fc89d1bdf5a53598e088f3d",
+      "outcome": "collision",
+      "return": -12.733265110661232,
+      "path_length": 0.7962100835880777,
+      "time": 7.199999999999429,
+      "minimum_lidar_range": 0.08998937904834747,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 7,
+      "episode_sha256": "84309a5c583a72e3bbb7173755d5d9edb8d186b405902df259b512f63496196f",
+      "outcome": "collision",
+      "return": -7.499947362053933,
+      "path_length": 1.8884149451966195,
+      "time": 15.200000000001745,
+      "minimum_lidar_range": 0.09774712473154068,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 8,
+      "episode_sha256": "5cd60c8ab07298db4a87635495eef4d8505636827181307ca19a54996747b1da",
+      "outcome": "collision",
+      "return": -12.52275109713534,
+      "path_length": 0.7565702530959683,
+      "time": 6.399999999999517,
+      "minimum_lidar_range": 0.10805999487638474,
+      "success_weighted_directness": 0.0
+    },
+    {
+      "episode": 9,
+      "episode_sha256": "ef055214689805a5c8865853e17d7c2fb68f220a6d7152d88c12ff2e98329412",
+      "outcome": "collision",
+      "return": -9.445341985560361,
+      "path_length": 1.4101479976429783,
+      "time": 11.000000000000343,
+      "minimum_lidar_range": 0.09636517614126205,
+      "success_weighted_directness": 0.0
+    }
+  ]
+}
