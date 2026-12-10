@@ -14,7 +14,7 @@
     % Lessons Learnt
     % Future Work
     % Problems Encountered
-    % Conclussion (100 words)
+    % Conclusions (100 words)
 
 \title{A Comparative Analysis of SAC, TD3, and DWA for Mapless Goal-Directed Navigation in Unknown Environments.}
 \author{
@@ -161,7 +161,7 @@ Contact with an obstacle or wall, leaving the boundaries, or excessive time are 
 A training episode terminates upon either success or collision, and if a training episode exceeds 600 steps, the episode is terminated with no reward being given. 
 
 The coefficients chosen are initial heuristic settings only intended to provide a starting point to gather useful feedback throughout training.
-Further refinements to the reward function, and the coefficients used, were done incramentally. 
+Further refinements to the reward function, and the coefficients used, were done incrementally. 
 The progress coefficient of 5 rewards the robot for making forward progress, even if the progress is relatively small. For example, if the robot moves $0.02 \mathrm{m}$ closer to the goal, the reward would be $0.10$. 
 The reward for small increments towards the goal is meant to offset the time penalty of $-0.01$ that is encouraged when the robot is inactive and adds to the penalty of the robot making unnecessary movements. 
 
@@ -182,24 +182,24 @@ So any additional travel is discouraged with the time penalty and potentially wi
 There is no penalty for reversing, sharp turns, or changing actions abruptly.
 As a result, the reward encourages navigation efficiency but does not require smooth, or energy efficient, movement. 
 
-After the one round of training the agents were tested against a suite of previously unseen environemtns.
+After the one round of training the agents were tested against a suite of previously unseen environments.
 The results from these tests guided any further changes made to the reward function or training objectives. 
 
 \subsection{Reward Engineering}
 The results of the first round of training revealed that the robot would continue to collide with obstacles even after the reward function seemingly converged on a optimal policy. 
-Policy convergence for both agents was relatively quick, however, the collision rate did not settle to near zero even after the intial training chaos.
-As a result it changes were iteratively made to the reward function in hopes of accuring better results. 
+Policy convergence for both agents was relatively quick, however, the collision rate did not settle to near zero even after the initial training chaos.
+As a result it changes were iteratively made to the reward function in hopes of accruing better results. 
 
-The first change made was increasing the penalty recived for collisions. The penalty went from -10 to -15, which was meant to discourage collisions to a greater degree.
+The first change made was increasing the penalty received for collisions. The penalty went from -10 to -15, which was meant to discourage collisions to a greater degree.
 Interestingly this seemed to have little to no effect on settling the collision rate. 
-The reward values converged just as quickly for both agents as during the first training, but at first glance the collision rate remained largerly unchanged.
+The reward values converged just as quickly for both agents as during the first training, but at first glance the collision rate remained largely unchanged.
 A third round of training was completed with the proximity penalty becoming harsher. 
-In theory maintainging a greater distance from obstacles meant collisions were less likely to occur.
+In theory maintaining a greater distance from obstacles meant collisions were less likely to occur.
 Once again examining the collision rate graphs revealed that for the SAC agent the changes made to the reward function increase variability of the collision rate but did not help to settle the collision rate closer to 0.
-On the other hand these changes did seem to lower varience of the collision rate for the TD3 agent. 
-Based on the differences between both algorithms we hypothesize that these differences can be caused by the differnce in how both agents approach exploration.
+On the other hand these changes did seem to lower variance of the collision rate for the TD3 agent. 
+Based on the differences between both algorithms we hypothesize that these differences can be caused by the difference in how both agents approach exploration.
 Since TD3 attempts to optimize the reward alone and leads to more stable policy functions being formed the above changes allowed the actor net to optimize towards a consistent policy that properly avoided obstacles.
-Since the SAC algrithm attemepts to optimize the reward and entropy in cunjunction the temperature of the entropy likely never settled enough to allow for optimal actions to be made.
+Since the SAC algorithm attempts to optimize the reward and entropy in conjunction the temperature of the entropy likely never settled enough to allow for optimal actions to be made.
 
 \subsection{Soft Actor-Critic}
 
@@ -265,11 +265,11 @@ The reward function used for this round of training had not yet been tuned, or o
 \end{figure}
 
 The second round of training was done with a harsher penalty for collisions. 
-This time the graphs reveal that the SAC agent did take longer to converge on a policy, but the collision rate did not settle to near zero even after the intial training chaos.
+This time the graphs reveal that the SAC agent did take longer to converge on a policy, but the collision rate did not settle to near zero even after the initial training chaos.
 On the other hand, the TD3 agent did converge on a policy and seemed to have lower variance of the collision rate.
-These differences between both algorithms can be caused by the differnce in how both agents approach exploration.
+These differences between both algorithms can be caused by the difference in how both agents approach exploration.
 Since TD3 attempts to optimize the reward alone and leads to more stable policy functions being formed the above changes allowed the actor net to optimize towards a consistent policy that properly avoided obstacles.
-Since the SAC algrithm attemepts to optimize the reward and entropy in cunjunction the temperature of the entropy likely never settled enough to allow for optimal actions to be made.
+Since the SAC algorithm attempts to optimize the reward and entropy in conjunction the temperature of the entropy likely never settled enough to allow for optimal actions to be made.
 
 \subsection{Training Round 2}
 \begin{figure}[htbp]
@@ -301,10 +301,10 @@ Since the SAC algrithm attemepts to optimize the reward and entropy in cunjuncti
 \end{figure}
 
 The final round of training was done with a harsher proximity penalty.
-The results of this round of training revealed that the SAC agent did take longer to converge on a policy, but the collision rate did not settle to near zero even after the intial training chaos.
+The results of this round of training revealed that the SAC agent did take longer to converge on a policy, but the collision rate did not settle to near zero even after the initial training chaos.
 Instead the SAC agent's collision rate seemed to have higher variance than the previous two rounds of training.
 On the other hand, the TD3 agent did converge on a policy and seemed to have lower variance of the collision rate.
-Like before these differences between both algorithms can be caused by the differnce in how both agents approach exploration.
+Like before these differences between both algorithms can be caused by the difference in how both agents approach exploration.
 
 \subsection{Training Round 3}
 \begin{figure}[htbp]
