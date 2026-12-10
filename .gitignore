@@ -26,12 +26,6 @@ venv/
 Thumbs.db
 
 # Training runs, local recordings, and robot telemetry
-/navigation/results/training_data/
-/navigation/results/robot_runs/
-/navigation/videos/
-/videos/
-robot-run*.jsonl
-replay_buffer.pkl
 *.bag
 *.bag.active
 *.log
