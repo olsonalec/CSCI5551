@@ -337,14 +337,29 @@ Like before these differences between both algorithms can be caused by the diffe
     \caption{Collision rate for SAC agent during third round of training.}
     \label{fig:collision_rate_td3_training03}
 \end{figure}
+\newpage
 
 \section{Insights}
 
-\section{Lessons Learnt}
+\section{Lessons Learned}
+
 
 \section{Problems Encountered}
+As shown in our in-class demo, the robot could not navigate around obstacles that were too close to its starting position, or in a too-small environment. Early real-world testing used a small (less than $2 \times 2\; \mathrm{m}$) area, and this proved too tight for the robot to devise a solution around an obstacle to reach the goal. In this environment, the robot could only reach the goal if there were no obstacles.
+
+Testing the robot in a larger environment allowed it to succeed in reaching its goal even when there were obstacles in its way, but not always. For example, putting multiple obstacles in a row to form a wall sometimes prevented the robot from reaching the goal. For example, Figure~\ref{fig:failure-case-wall} shows the robot stuck an unable to navigate around these obstacles. In this scenario, the starting position was roughly $1.5 \; \mathrm{m}$ in front of the green compost bin. We believe this is because the simulation environment only had discrete obstacles in the robot's path, so it never learned what to do in this scenario. However, in a different scenario where the obstacles were setup in the same way but the starting position of the robot was in front of the maroon or gold trash bins, the robot was able to drive around the right side of the barrier to reach the goal on the far side.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{failure-case-wall.png}
+    \caption{An example of the robot failing due to encountering a wall of obstacles that it did not train on in the simulation environment.}
+    \label{fig:failure-case-wall}
+\end{figure}
 
 \section{Future Work}
+Future work would include more comprehensive testing of the robot in real-world environments through more trials and more standardized trials. This would allow us to quantitatively evaluate the robot's performance and compare it to its performance in the simulated environments. 
+
+Additionally, we would want to increase the complexity of the environment by adding a variety of obstacles of different shapes and sizes to more accurately reflect reality. 
 
 \section{Conclusion}
 
