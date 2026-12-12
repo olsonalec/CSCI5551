@@ -22,7 +22,7 @@ SCAN_FRAME = "base_scan"
 SCAN_YAW = 0.0  # Rotation from the LiDAR frame to the robot base, in radians.
 SENSOR_TIMEOUT = 0.6
 MAX_SENSOR_SKEW = 0.3
-REAL_MAX_LINEAR = 0.05 # 0.10  # Initial trial limits; these need hardware calibration.
+REAL_MAX_LINEAR = 0.10 # 0.10
 REAL_MAX_ANGULAR = 0.8
 MAX_NO_RETURN_FRACTION = 0.5  # More empty readings than this suggests a blocked or failed LiDAR.
 # The OpenCR stamps /odom with a clock it re-syncs to the Pi over rosserial, and each
