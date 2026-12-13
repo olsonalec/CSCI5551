@@ -34,10 +34,10 @@
 Autonomous mobile robots are often required to navigate unknown environments to reach prespecified goals safely. 
 In many real-world settings, however, a prior map of the environment may not be available, requiring the robot to navigate the unknown environment using only local sensor observations and relative goal information.
 Mapless navigation methods allow a mobile robot to make navigation decisions without relying on a complete representation of the environment. 
-This project will investigate whether Deep Reinforcement Learning (DRL) methodologies can perform mapless navigation to reach a goal using range measurements collected from a LiDAR sensor, relative goal distance, and relative goal bearing. 
-Two DRL algorithms, Soft Actor-Critic (SAC) and Twin Delayed Deep Deterministic Policy Gradient (TD3), will be compared against the Dynamic Window Approach (DWA) under common environmental constraints. 
-Training will be completed inside a simulated physics environment with randomized unknown environments being generated. Evaluation of DRL algorithms alongside DWA will be done in both simulated environments and previously unseen real-world environments with the use of a TurtleBot3 mobile robot. 
-Performance will be compared using measures such as navigation success, collision rate, path efficiency, and time to goal.
+This project investigates whether Deep Reinforcement Learning (DRL) methodologies can perform mapless navigation to reach a goal using range measurements collected from a LiDAR sensor, relative goal distance, and relative goal bearing. 
+Two DRL algorithms, Soft Actor-Critic (SAC) and Twin Delayed Deep Deterministic Policy Gradient (TD3), are compared against the Dynamic Window Approach (DWA) under common environmental constraints. 
+Training was completed inside a simulated physics environment with randomized unknown environments being generated. Evaluation of DRL algorithms alongside DWA was done in both simulated environments and previously unseen real-world environments with the use of a TurtleBot3 mobile robot. 
+Performance is compared using measures such as navigation success, collision rate, path efficiency, and time to goal.
 
 \section{Problem Description}
 Autonomous mobile robots are widespread in society today and have applications in many domains, including navigating warehouses \cite{keith2024reviewautonomousmobilerobots}, healthcare environments \cite{electronics12234791}, agriculture, manufacturing, and transportation \cite{electronics13030542}.
@@ -51,7 +51,7 @@ Additionally, there may be environments in which the robot needs to be operation
 For such cases, mapless goal-directed navigation methods can be employed which would allow the robot to only use local sensor information along with relative goal information \cite{Dobrevski_Skočaj_2021}.
 This project aims to explore such kinds of navigation methods in mobile robots that may be deployable in previously unseen dynamic environments \cite{Tai_Lei}.
 \par
-The first algorithm that will be evaluated in unknown environments will be the Dynamic Window Approach, which will work as a baseline against which to evaluate the remaining two DRL algorithms.
+The first algorithm that is evaluated in unknown environments is the Dynamic Window Approach, which works as a baseline against which to evaluate the remaining two DRL algorithms.
 DWA is a local reactive method that allows for collision avoidance and local motion planning \cite{Fox_Burgand}.
 DWA approaches the problem of both local motion planning and collision avoidance by first directly searching the space of velocities and secondly choosing the velocities that maximize an objective function. 
 This is done by accounting for the actual motion dynamics of the robot, considering what velocities are attainable within the dynamic window, and rejecting unsafe velocities in order to prune the search space.
@@ -66,16 +66,16 @@ As a result, SAC is able to encourage exploration while helping reduce premature
 TD3 is also an off-policy actor-critic algorithm; however, TD3 was designed to reduce value-estimation errors that would otherwise destabilize similar deterministic continuous control algorithms \cite{Fujimoto_TD3}.
 TD3 addresses this by using two critic networks, delayed policy updates, and target-policy smoothing.
 Both DRL algorithms have previously been used in continuous robotic control problems, and DRL has been applied to mapless mobile robot navigation using local range sensing and relative target information \cite{Tai_Lei} \cite{8202312}.
-Comparing SAC and TD3 under the same navigation tasks will allow us to evaluate how differences in their policy-learning and value-estimation strategies affect navigation reliability, efficiency, and generalization \cite{Dobrevski_Skočaj_2021} \cite{Tai_Lei}.
+Comparing SAC and TD3 under the same navigation tasks allows us to evaluate how differences in their policy-learning and value-estimation strategies affect navigation reliability, efficiency, and generalization \cite{Dobrevski_Skočaj_2021} \cite{Tai_Lei}.
 
-The experiments we complete will compare SAC, TD3, and the DWA under a common mapless goal-directed navigation framework.
-Each method will receive comparable local range measurements, the distance and bearing to the goal, and the robot's current motion information.
-Using the information provided, each method will generate a translational and rotational velocity command for a differential-drive mobile robot. 
-SAC and TD3 will be trained in a physics-based simulation which will randomly generate starting positions, goal locations, static obstacles, and some dynamic obstacles. 
-DWA will operate without training as the classical baseline, since it is not a learned algorithm \cite{Fox_Burgand}.
-After training, the learned policies from SAC and TD3 will be frozen and evaluated together with DWA in previously unseen environments to ensure the performance reflects generalization rather than memorization.
-The methods will be compared using metrics such as goal-reaching success rate, collision rate, path length, travel time, path efficiency, and obstacle clearance.
-Once the simulated policies are reliably performing in the simulated environments, the same navigation approaches will be tested on a TurtleBot3, implemented with ROS \cite{ros-open-source-operating-system}, in controlled indoor environments to evaluate simulation to real transfer \cite{Tai_Lei} \cite{Yan_2D}.
+The experiments we completed compared SAC, TD3, and the DWA under a common mapless goal-directed navigation framework.
+Each method received comparable local range measurements, the distance and bearing to the goal, and the robot's current motion information.
+Using the information provided, each method generateed a translational and rotational velocity command for a differential-drive mobile robot. 
+SAC and TD3 were trained in a physics-based simulation which randomly generated starting positions, goal locations, static obstacles, and some dynamic obstacles. 
+DWA operated without training as the classical baseline, since it is not a learned algorithm \cite{Fox_Burgand}.
+After training, the learned policies from SAC and TD3 were frozen and evaluated together with DWA in previously unseen environments to ensure the performance reflects generalization rather than memorization.
+The methods were compared using metrics such as goal-reaching success rate, collision rate, path length, travel time, path efficiency, and obstacle clearance.
+Once the simulated policies were reliably performing in the simulated environments, the same navigation approaches were tested on a TurtleBot3, implemented with ROS \cite{ros-open-source-operating-system}, in controlled indoor environments to evaluate simulation to real transfer \cite{Tai_Lei} \cite{Yan_2D}.
 
 \section{Methods}
 This section describes the simulated environment, the learning problem given to each agent, and the configuration of the two DRL algorithms for training.
@@ -189,12 +189,12 @@ After the one round of training the agents were tested against a suite of previo
 The results from these tests guided any further changes made to the reward function or training objectives. 
 
 \subsection{Reward Engineering}
-The results of the first round of training revealed that the robot would continue to collide with obstacles even after the reward function seemingly converged on a optimal policy. 
-Policy convergence for both agents was relatively quick, however, the collision rate did not settle to near zero even after the initial training chaos.
-As a result it changes were iteratively made to the reward function in hopes of accruing better results. 
+The results of the first round of training revealed that the robot would continue to collide with obstacles even after the reward function seemingly converged on an optimal policy. 
+Policy convergence for both agents was relatively quick. However, the collision rate did not settle to near zero even after the initial training chaos.
+As a result, changes were iteratively made to the reward function in hopes of accruing better results. 
 
 The first change made was increasing the penalty received for collisions. The penalty went from -10 to -15, which was meant to discourage collisions to a greater degree.
-Interestingly this seemed to have little to no effect on settling the collision rate. 
+Interestingly, this seemed to have little to no effect on settling the collision rate. 
 The reward values converged just as quickly for both agents as during the first training, but at first glance the collision rate remained largely unchanged.
 A third round of training was completed with the proximity penalty becoming harsher. 
 In theory maintaining a greater distance from obstacles meant collisions were less likely to occur.
@@ -212,7 +212,7 @@ SAC optimizes both expected return and policy entropy, encouraging exploration w
 
 In the SAC implementation used in this project, the stochastic actor is combined with the two critics and the smaller critic estimate is used when constructing learning targets.
 The entropy coefficient is set to target $-2$ but is adjusted automatically to regulate policy randomness. 
-The actor and critics are updated during each training iteration and the entropy regularization affects the agents learning objective bus is not captured as part of the results. 
+The actor and critics are updated during each training iteration and the entropy regularization affects the agents' learning objective but is not captured as part of the results. 
 During evaluation, deterministic action selection is used to measure the learned policy without stochastic action sampling. \cite{haarnojaSAC_Applications}
 
 \subsection{Twin Delayed Deep Deterministic Policy Gradient}
@@ -364,6 +364,7 @@ Future work would include more comprehensive testing of the robot in real-world 
 Additionally, we would want to increase the complexity of the environment by adding more obstacles and a wider variety of them (different shapes and sizes) to more accurately reflect reality. 
 
 \section{Conclusion}
+This project tested how different Deep Reinforcement Learning algorithms perform in mapless navigation tasks in an obstacle-filled environment using only a LiDAR sensor and relative goal information. Soft-Actor Critic and Twin Delayed Deep Deterministic Policy Gradient agents both converged quickly in a simulation environment, but their collision rates never consistently reached zero. Although both agents generally performed well and reached their goals in simulation, transferring them to a TurtleBot3 Burger proved more challenging. It was capable of navigating through relatively simple real-world environments with one or two obstacles but struggled with scenarios that were slightly different than those in the simulation, which suggests that a simulation with more variation is important for more generalizable applications in real environments.
 
 \bibliographystyle{IEEEtran}
 \bibliography{citations}
