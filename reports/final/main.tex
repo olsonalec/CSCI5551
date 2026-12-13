@@ -339,27 +339,30 @@ Like before these differences between both algorithms can be caused by the diffe
 \end{figure}
 \newpage
 
+\subsection{Testing in a Real Environment}
+We then moved to testing the results on a TurtleBot3 Burger in a real-world environment. Although we were not able to test on environments with moving obstacles, we found that the robot was able to successfully reach a goal in environments with a small number (1 or 2) of stationary obstacles, as long as there was a clear path for the robot to take to avoid those obstacles. Further analysis, along with discussion of instances where the robot failed, continues in Section~\ref{problems-encountered}
+
 \section{Insights}
 
-\section{Lessons Learned}
-
-
-\section{Problems Encountered}
+\section{Problems Encountered} \label{problems-encountered}
 As shown in our in-class demo, the robot could not navigate around obstacles that were too close to its starting position, or in a too-small environment. Early real-world testing used a small (less than $2 \times 2\; \mathrm{m}$) area, and this proved too tight for the robot to devise a solution around an obstacle to reach the goal. In this environment, the robot could only reach the goal if there were no obstacles.
 
 Testing the robot in a larger environment allowed it to succeed in reaching its goal even when there were obstacles in its way, but not always. For example, putting multiple obstacles in a row to form a wall sometimes prevented the robot from reaching the goal. For example, Figure~\ref{fig:failure-case-wall} shows the robot stuck an unable to navigate around these obstacles. In this scenario, the starting position was roughly $1.5 \; \mathrm{m}$ in front of the green compost bin. We believe this is because the simulation environment only had discrete obstacles in the robot's path, so it never learned what to do in this scenario. However, in a different scenario where the obstacles were setup in the same way but the starting position of the robot was in front of the maroon or gold trash bins, the robot was able to drive around the right side of the barrier to reach the goal on the far side.
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
     \centering
     \includegraphics[width=\linewidth]{failure-case-wall.png}
     \caption{An example of the robot failing due to encountering a wall of obstacles that it did not train on in the simulation environment.}
     \label{fig:failure-case-wall}
 \end{figure}
 
+\section{Lessons Learned}
+One of the most important takeaways from this research is the importance of designing a simulation that accurately reflects the real-world environment in which you will be working. For example, the obstacles in our simulation all had roughly the same size and shape, something that would generally not be the case in a more general application. The robot can learn to perform well in the small subset of environments that it sees in simulation, but it struggles with generalizing to different environments. In order to make the robot more useful for a wider variety of use cases, it would be necessary to significantly increase the number and variety of environments in the simulation.
+
 \section{Future Work}
 Future work would include more comprehensive testing of the robot in real-world environments through more trials and more standardized trials. This would allow us to quantitatively evaluate the robot's performance and compare it to its performance in the simulated environments. 
 
-Additionally, we would want to increase the complexity of the environment by adding a variety of obstacles of different shapes and sizes to more accurately reflect reality. 
+Additionally, we would want to increase the complexity of the environment by adding more obstacles and a wider variety of them (different shapes and sizes) to more accurately reflect reality. 
 
 \section{Conclusion}
 
