@@ -31,22 +31,28 @@
 \maketitle
 
 \section{Abstract}
-Autonomous mobile robots are often required to navigate unknown environments to reach prespecified goals safely. 
-In many real-world settings, however, a prior map of the environment may not be available, requiring the robot to navigate the unknown environment using only local sensor observations and relative goal information.
-Mapless navigation methods allow a mobile robot to make navigation decisions without relying on a complete representation of the environment. 
-This project investigates whether Deep Reinforcement Learning (DRL) methodologies can perform mapless navigation to reach a goal using range measurements collected from a LiDAR sensor, relative goal distance, and relative goal bearing. 
-Two DRL algorithms, Soft Actor-Critic (SAC) and Twin Delayed Deep Deterministic Policy Gradient (TD3), are compared against the Dynamic Window Approach (DWA) under common environmental constraints. 
-Training was completed inside a simulated physics environment with randomized unknown environments being generated. Evaluation of DRL algorithms alongside DWA was done in both simulated environments and previously unseen real-world environments with the use of a TurtleBot3 mobile robot. 
-Performance is compared using measures such as navigation success, collision rate, path efficiency, and time to goal.
+Autonomous mobile robots are often required to navigate unknown environments to reach prespecified goals safely.
+In an environment where a prior map is not available the robot is required to navigate towards the goal using only local sensor measurements, relative goal directions, and current motion information.
+This study investigates the performance of two Deep Reinforcement (DRL) Learning algorithms in unknown environments that contain both static and dynamic obstacles.
+Both algorithms will only be given relative goal information (goal distance and goal bearing), local sensor measurements (LiDAR sensor readings), and current motion information (current linear and angular velocities).
+The two continuous-control DRL algorithms chosen are: Soft Actor-Critic (SAC) and Twin Delayed Deep Deterministic Policy Gradient (TD3).
+The trained agents were be compared against the Dynamic Window Approach (DWA), a classical local navigation algorithm, under common environmental constraints. 
+Both DRL agents are trained in a MuJuCo-based simulation using a model of the TurtleBot3 Burger using randomly generated environments with both static and dynamic obstacles.
+The performance of both agents is evaluated in the same simulation using identical environments for each agent including the a robot running DWA alone.
+Multiple training rounds were completed producing multiple agents with the reward function used being changed each time to improve results.
+Performance is evaluated using navigation success rate, collision rate, path efficiency, and time to goal.
+The agents were eventually transferred to a physical TurtleBot3 Burger robot to test the agents in real-world scenarios, however, due to issues with the sim-to-real transfer results from these evaluations are not included in this report.
+Instead, a discussion about potential causes for issues with the sim-to-real transfer are discussed.
+
 
 \section{Problem Description}
 Autonomous mobile robots are widespread in society today and have applications in many domains, including navigating warehouses \cite{keith2024reviewautonomousmobilerobots}, healthcare environments \cite{electronics12234791}, agriculture, manufacturing, and transportation \cite{electronics13030542}.
 Many of these applications of autonomous mobile robots allow for the robot to be given a clear definition of the environment it is tasked with navigating; for example, warehouses and hospitals are clearly defined environments where the locations of stations and equipment are generally well known.
 In these applications, a detailed map of the environment may be available, allowing the robot to localize itself and globally plan a route to its destination. 
 In other applications, a prior map is not available, which requires the robot to navigate the environment using another technique, such as, simultaneous localization and mapping (SLAM), where the robot can estimate its position while constructing a representation of the environment \cite{Durrant_Bailey} \cite{Loganathan}.
-The standard approach of using SLAM along with a path planning algorithm and control system performs well in static environments.
-However, such static environments are not always guaranteed, and with the introduction of dynamically changing environments or stricter time restrictions, the standard approach becomes increasingly less feasible. 
-With dynamic environments, sustaining a map of the environment becomes impractical with constantly changing landmarks and obstacles leading to a high computational cost as the environment changes \cite{past-present-future-slam}.
+The standard approach is using SLAM along with a path planning algorithm and control system, this combination allows for a robot to create a map of its environment for localization and navigation.
+This works well in many environments, especially static environments, however, with the introduction of dynamic obstacles maintaining a reliable map of the environment becomes difficult as usable landmarks may move and the map can become outdated causing a robot to make an invalid action.
+With dynamically evolving environments even if the standard approach is possible computational availability can also cause it to become impractical\cite{past-present-future-slam}.
 Additionally, there may be environments in which the robot needs to be operational immediately without time to learn the environment through exploration. 
 For such cases, mapless goal-directed navigation methods can be employed which would allow the robot to only use local sensor information along with relative goal information \cite{Dobrevski_Skočaj_2021}.
 This project aims to explore such kinds of navigation methods in mobile robots that may be deployable in previously unseen dynamic environments \cite{Tai_Lei}.
@@ -70,7 +76,7 @@ Comparing SAC and TD3 under the same navigation tasks allows us to evaluate how 
 
 The experiments we completed compared SAC, TD3, and the DWA under a common mapless goal-directed navigation framework.
 Each method received comparable local range measurements, the distance and bearing to the goal, and the robot's current motion information.
-Using the information provided, each method generateed a translational and rotational velocity command for a differential-drive mobile robot. 
+Using the information provided, each method generated a translational and rotational velocity command for a differential-drive mobile robot. 
 SAC and TD3 were trained in a physics-based simulation which randomly generated starting positions, goal locations, static obstacles, and some dynamic obstacles. 
 DWA operated without training as the classical baseline, since it is not a learned algorithm \cite{Fox_Burgand}.
 After training, the learned policies from SAC and TD3 were frozen and evaluated together with DWA in previously unseen environments to ensure the performance reflects generalization rather than memorization.
@@ -266,7 +272,9 @@ The reward function used for this round of training had not yet been tuned, or o
     \caption{Collision rate for SAC agent during first round of training.}
     \label{fig:collision_rate_td3_training01}
 \end{figure}
+\newpage
 
+\subsection{Training Round 2}
 The second round of training was done with a harsher penalty for collisions. 
 This time the graphs reveal that the SAC agent did take longer to converge on a policy, but the collision rate did not settle to near zero even after the initial training chaos.
 On the other hand, the TD3 agent did converge on a policy and seemed to have lower variance of the collision rate.
@@ -274,7 +282,6 @@ These differences between both algorithms can be caused by the difference in how
 Since TD3 attempts to optimize the reward alone and leads to more stable policy functions being formed the above changes allowed the actor net to optimize towards a consistent policy that properly avoided obstacles.
 Since the SAC algorithm attempts to optimize the reward and entropy in conjunction the temperature of the entropy likely never settled enough to allow for optimal actions to be made.
 
-\subsection{Training Round 2}
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{SAC_reward_training02.png}
@@ -302,14 +309,15 @@ Since the SAC algorithm attempts to optimize the reward and entropy in conjuncti
     \caption{Collision rate for SAC agent during second round of training.}
     \label{fig:collision_rate_td3_training02}
 \end{figure}
+\newpage
 
+\subsection{Training Round 3}
 The final round of training was done with a harsher proximity penalty.
 The results of this round of training revealed that the SAC agent did take longer to converge on a policy, but the collision rate did not settle to near zero even after the initial training chaos.
 Instead the SAC agent's collision rate seemed to have higher variance than the previous two rounds of training.
 On the other hand, the TD3 agent did converge on a policy and seemed to have lower variance of the collision rate.
 Like before these differences between both algorithms can be caused by the difference in how both agents approach exploration.
 
-\subsection{Training Round 3}
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{SAC_reward_training03.png}
@@ -342,7 +350,6 @@ Like before these differences between both algorithms can be caused by the diffe
 \subsection{Testing in a Real Environment}
 We then moved to testing the results on a TurtleBot3 Burger in a real-world environment. Although we were not able to test on environments with moving obstacles, we found that the robot was able to successfully reach a goal in environments with a small number (1 or 2) of stationary obstacles, as long as there was a clear path for the robot to take to avoid those obstacles. Further analysis, along with discussion of instances where the robot failed, continues in Section~\ref{problems-encountered}
 
-
 \section{Problems Encountered} \label{problems-encountered}
 As shown in our in-class demo, the robot could not navigate around obstacles that were too close to its starting position, or in a too-small environment. Early real-world testing used a small (less than $2 \times 2\; \mathrm{m}$) area, and this proved too tight for the robot to devise a solution around an obstacle to reach the goal. In this environment, the robot could only reach the goal if there were no obstacles.
 
@@ -358,10 +365,37 @@ Testing the robot in a larger environment allowed it to succeed in reaching its 
 \section{Insights and Lessons Learned}
 One of the most important takeaways from this research is the importance of designing a simulation that accurately reflects the real-world environment in which you will be working. For example, the obstacles in our simulation all had roughly the same size and shape, something that would generally not be the case in a more general application. The robot can learn to perform well in the small subset of environments that it sees in simulation, but it struggles with generalizing to different environments. In order to make the robot more useful for a wider variety of use cases, it would be necessary to significantly increase the number and variety of environments in the simulation.
 
-\section{Future Work}
-Future work would include more comprehensive testing of the robot in real-world environments through more trials and more standardized trials. This would allow us to quantitatively evaluate the robot's performance and compare it to its performance in the simulated environments. 
+Another important take away is that the performance of a simulated robot in simulated environments is not indicative of the physical robots performance in real-world environments.
+There are many factors that can cause differences in the robots performance in the real-world environments that can not be accurately accounted for in the simulation.
+For example, sensor noise, differences in physical movement of the robot, imperfections in the real-world environment, and many more factors that can not be accounted for in simulation can cause the learned policy to not perform as well in the real-world.
+Even the smallest of differences between the simulated robot and the physical robot will influence the decisions made by the agent and effect its ability to navigate the environment.
 
-Additionally, we would want to increase the complexity of the environment by adding more obstacles and a wider variety of them (different shapes and sizes) to more accurately reflect reality. 
+While working on the project we also learned how important the training phase is to the DRL agents and how much changes in the training phase can effect the learned policy of the agent.
+For example, we learned how gradually increasing the complexity of the environments the agent encounters can allow for it to learn more fundamental navigation behaviors before learning to deal with the more complex challenges of future difficult environments.
+Also, while trying to improve the performance of the robot (both in the simulated and real worlds) we learned how the choice of DRL algorithm and changes to the reward function or training parameters will significantly influence the agents ability to learn a reliable policy.
+
+Lastly, we saw how it is important to analyze multiple metrics of the learned policies not just the agents ability to reach the goal state.
+Analyzing the amount of time taken to reach the goal, the length of the path taken to reach the goal, number of collisions, and consistency of the robots ability to reach the goals over multiple environments revealed more interesting information about both DRL agents that were examined.
+Such as, the fact that even though the TD3 agent was able to each the goal more consistently than the SAC agent, which had more collisions, the TD3 agent also took a longer path or more time to reach the goal than the SAC agent did in identical environments.
+This particular insight was interesting to us as we expected the SAC agent, which priorities exploration, to have the longer paths as it should take more time to explore the environments (in training mainly) than the TD3 agent.
+In the final test environments we did notice that the TD3 agent often got stuck, despite eventually making its way to the goal, while the SAC agent rarely got stuck, despite not always navigating to the goal.
+These insights were all very interesting and warrant further investigation in the future to better understand what could be causing these outcomes, training parameters or difference in training objectives, and understand which agent would be better in increasingly complex environments. 
+
+\section{Future Work}
+Future work would include more comprehensive testing of the robot in real-world environments through more trials and more standardized trials. This would allow us to quantitatively evaluate the robot's performance and compare it to its performance in the simulated environments. The metrics that would be most useful to gather during this process would be the same metrics we gathered during the training: success rate, collision rate, average distance traveled, and average amount of time taken.
+Testing the robot multiple times under identical circumstances against the above metrics would allow us to evaluate the consistency and reliability of the learned policies and compare them against each other to understand where each agent excels.
+
+Additionally, we would want to increase the complexity of the environment by adding more obstacles and a wider variety of them, including obstacles of different shapes and sizes, to more accurately reflect reality.
+Some obstacles that can be introduced in future training include: narrow passage ways, irregularly shaped obstacles, more moving obstacles, obstacles that move in a more unpredictable manner, and potentially uneven environments.
+
+Another area of future work could include reducing the differences between the simulated and real environments as much as possible. This would include introducing additional sources of variability such as sensor noise, variations in physical robot, and delays between when data is received and action is decided and an action is taken to more closely simulate the randomness of the real-world environments.
+Another method to reducing differences between the simulated and real environments is to create a standard test suite that can be used in both the simulated and real-world environments so that unexpected test cases do not skew the results.
+
+Further experimentation with the DRL algorithms used can also be done in investigate how changes to the learning objectives and parameters effect the agent under identical training and testing environments.
+Making further refinements to the reward function, hyper-parameters, and training procedures can improve the agents ability to learn an optimal policy.
+Comparing the learned policies after making these changes can reveal which approaches lead to more reliable and consistent learned policies for effective mapless navigation.
+
+The goal of all these changes would be to develop a more reliable and generalizable navigation system that can quickly be deployed on physical robots in unfamiliar real-world environments without requiring additional training or prior knowledge of the environment.
 
 \section{Conclusion}
 This project tested how different Deep Reinforcement Learning algorithms perform in mapless navigation tasks in an obstacle-filled environment using only a LiDAR sensor and relative goal information. Soft-Actor Critic and Twin Delayed Deep Deterministic Policy Gradient agents both converged quickly in a simulation environment, but their collision rates never consistently reached zero. Although both agents generally performed well and reached their goals in simulation, transferring them to a TurtleBot3 Burger proved more challenging. It was capable of navigating through relatively simple real-world environments with one or two obstacles but struggled with scenarios that were slightly different than those in the simulation, which suggests that a simulation with more variation is important for more generalizable applications in real environments.
